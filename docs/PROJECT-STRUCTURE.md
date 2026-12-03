@@ -158,108 +158,107 @@ IE104-FoodReview-VNU/
 │   │   └── favicon.svg
 │   ├── src/
 │   │   ├── app/  # Định tuyến và bố cục toàn web
-│   │   │   ├── App.tsx  # Định tuyến React
-│   │   │   └── MainLayout.tsx  # Đầu trang, chân trang, menu tài khoản và hộp chat
+│   │   │   ├── App.jsx  # Định tuyến React
+│   │   │   └── MainLayout.jsx  # Đầu trang, chân trang, menu tài khoản và hộp chat
 │   │   ├── features/  # Mã nguồn theo nghiệp vụ
 │   │   │   ├── account/  # Đăng nhập, hồ sơ, quán đã lưu, đánh giá và báo cáo cá nhân
-│   │   │   │   ├── accountApi.ts  # Hàm gọi REST API của nhóm
-│   │   │   │   ├── AccountReviewComposer.tsx  # Chọn quán để viết đánh giá từ Trang cá nhân
-│   │   │   │   ├── accountTypes.ts  # Kiểu dữ liệu của nhóm
-│   │   │   │   ├── AuthContext.tsx  # Trạng thái phiên đăng nhập
-│   │   │   │   ├── FavoritesContext.tsx  # Trạng thái các quán đã lưu
-│   │   │   │   ├── MyReports.tsx  # Hiển thị lịch sử báo cáo và trạng thái
-│   │   │   │   ├── MyReviews.tsx  # Đánh giá đã viết và form đăng đánh giá
-│   │   │   │   ├── Profile.tsx  # Xem và chỉnh sửa hồ sơ, cập nhật ảnh đại diện
-│   │   │   │   └── SavedPlaces.tsx  # Danh sách quán đã lưu
+│   │   │   │   ├── accountApi.js  # Hàm gọi REST API của nhóm
+│   │   │   │   ├── AccountReviewComposer.jsx  # Chọn quán để viết đánh giá từ Trang cá nhân
+│   │   │   │   ├── accountTypes.js  # Hợp đồng dữ liệu ghi bằng JSDoc
+│   │   │   │   ├── AuthContext.jsx  # Trạng thái phiên đăng nhập
+│   │   │   │   ├── FavoritesContext.jsx  # Trạng thái các quán đã lưu
+│   │   │   │   ├── MyReports.jsx  # Hiển thị lịch sử báo cáo và trạng thái
+│   │   │   │   ├── MyReviews.jsx  # Đánh giá đã viết và form đăng đánh giá
+│   │   │   │   ├── Profile.jsx  # Xem và chỉnh sửa hồ sơ, cập nhật ảnh đại diện
+│   │   │   │   └── SavedPlaces.jsx  # Danh sách quán đã lưu
 │   │   │   ├── admin/  # Giao diện và API quản trị
-│   │   │   │   ├── adminApi.ts  # Hàm gọi REST API của nhóm
+│   │   │   │   ├── adminApi.js  # Hàm gọi REST API của nhóm
 │   │   │   │   ├── AdminDashboard.css  # Bố cục riêng của bảng quản trị
-│   │   │   │   ├── AdminDashboard.tsx  # Điều khiển các mục quản trị và hộp xác nhận
-│   │   │   │   └── adminTypes.ts  # Kiểu dữ liệu của nhóm
+│   │   │   │   ├── AdminDashboard.jsx  # Điều khiển các mục quản trị và hộp xác nhận
+│   │   │   │   └── adminTypes.js  # Hợp đồng dữ liệu ghi bằng JSDoc
 │   │   │   ├── assistant/  # Hộp chat và giao tiếp với API trợ lý
-│   │   │   │   ├── assistantApi.ts  # Hàm gọi REST API của nhóm
-│   │   │   │   ├── assistantTypes.ts  # Kiểu dữ liệu của nhóm
-│   │   │   │   └── FoodAssistant.tsx  # Hộp chat và danh sách quán gợi ý
+│   │   │   │   ├── assistantApi.js  # Hàm gọi REST API của nhóm
+│   │   │   │   ├── assistantTypes.js  # Hợp đồng dữ liệu ghi bằng JSDoc
+│   │   │   │   └── FoodAssistant.jsx  # Hộp chat và danh sách quán gợi ý
 │   │   │   ├── contact/  # Form góp ý và hộp thư Admin
-│   │   │   │   ├── contactApi.ts  # Hàm gọi REST API của nhóm
-│   │   │   │   ├── ContactForm.tsx  # Nhập và gửi góp ý
-│   │   │   │   ├── ContactInbox.tsx  # Đọc và phân trang góp ý cho Admin
-│   │   │   │   ├── contactTopics.ts  # Nhãn chủ đề góp ý dùng chung
-│   │   │   │   └── contactTypes.ts  # Kiểu dữ liệu của nhóm
+│   │   │   │   ├── contactApi.js  # Hàm gọi REST API của nhóm
+│   │   │   │   ├── ContactForm.jsx  # Nhập và gửi góp ý
+│   │   │   │   ├── ContactInbox.jsx  # Đọc và phân trang góp ý cho Admin
+│   │   │   │   ├── contactTopics.js  # Nhãn chủ đề góp ý dùng chung
+│   │   │   │   └── contactTypes.js  # Hợp đồng dữ liệu ghi bằng JSDoc
 │   │   │   ├── places/  # Danh sách, thẻ quán, bộ lọc và hình đầu trang
-│   │   │   │   ├── FilterPanel.tsx  # Các điều khiển lọc danh sách quán
+│   │   │   │   ├── FilterPanel.jsx  # Các điều khiển lọc danh sách quán
 │   │   │   │   ├── FoodStory.css  # Kiểu hiển thị và hoạt ảnh bát mì
-│   │   │   │   ├── FoodStory.tsx  # Minh họa bát mì và lời thoại
-│   │   │   │   ├── Hero.tsx  # Khu vực đầu trang chủ
-│   │   │   │   ├── placesApi.ts  # Hàm gọi REST API của nhóm
-│   │   │   │   ├── placeTypes.ts  # Kiểu dữ liệu của nhóm
-│   │   │   │   ├── RestaurantCard.tsx  # Thẻ quán và nút lưu
-│   │   │   │   ├── SearchBar.tsx  # Ô tìm kiếm quán
-│   │   │   │   └── usePlaceFilters.ts  # Đồng bộ bộ lọc với URL
+│   │   │   │   ├── FoodStory.jsx  # Minh họa bát mì và lời thoại
+│   │   │   │   ├── Hero.jsx  # Khu vực đầu trang chủ
+│   │   │   │   ├── placesApi.js  # Hàm gọi REST API của nhóm
+│   │   │   │   ├── placeTypes.js  # Hợp đồng dữ liệu ghi bằng JSDoc
+│   │   │   │   ├── RestaurantCard.jsx  # Thẻ quán và nút lưu
+│   │   │   │   ├── SearchBar.jsx  # Ô tìm kiếm quán
+│   │   │   │   └── usePlaceFilters.js  # Đồng bộ bộ lọc với URL
 │   │   │   ├── reports/  # API, kiểu dữ liệu và nhãn dùng chung cho báo cáo
-│   │   │   │   ├── reportLabels.ts  # Tên lý do và trạng thái báo cáo
-│   │   │   │   ├── reportsApi.ts  # Hàm gọi REST API của nhóm
-│   │   │   │   └── reportTypes.ts  # Kiểu dữ liệu của nhóm
+│   │   │   │   ├── reportLabels.js  # Tên lý do và trạng thái báo cáo
+│   │   │   │   ├── reportsApi.js  # Hàm gọi REST API của nhóm
+│   │   │   │   └── reportTypes.js  # Hợp đồng dữ liệu ghi bằng JSDoc
 │   │   │   └── reviews/  # Đánh giá, ảnh, biểu cảm và phản hồi
-│   │   │       ├── AutomaticReviewCard.tsx  # Thẻ đánh giá tự động có nhãn
-│   │   │       ├── automaticReviews.ts  # Sinh nội dung minh họa ổn định theo quán
+│   │   │       ├── AutomaticReviewCard.jsx  # Thẻ đánh giá tự động có nhãn
+│   │   │       ├── automaticReviews.js  # Sinh nội dung minh họa ổn định theo quán
 │   │   │       ├── FeaturedReviews.css  # Kiểu hiển thị phần nổi bật
-│   │   │       ├── FeaturedReviews.tsx  # Danh sách đánh giá nổi bật và hộp xem đầy đủ
-│   │   │       ├── ImageUploader.tsx  # Chọn và xem trước ảnh đính kèm
-│   │   │       ├── ReviewCard.tsx  # Nội dung đánh giá và thao tác của tác giả
-│   │   │       ├── ReviewCardLayout.tsx  # Bố cục chung của thẻ đánh giá
-│   │   │       ├── ReviewForm.tsx  # Gửi và chỉnh sửa đánh giá
+│   │   │       ├── FeaturedReviews.jsx  # Danh sách đánh giá nổi bật và hộp xem đầy đủ
+│   │   │       ├── ImageUploader.jsx  # Chọn và xem trước ảnh đính kèm
+│   │   │       ├── ReviewCard.jsx  # Nội dung đánh giá và thao tác của tác giả
+│   │   │       ├── ReviewCardLayout.jsx  # Bố cục chung của thẻ đánh giá
+│   │   │       ├── ReviewForm.jsx  # Gửi và chỉnh sửa đánh giá
 │   │   │       ├── ReviewInteractions.css  # Kiểu hiển thị thao tác và luồng phản hồi
-│   │   │       ├── ReviewInteractions.tsx  # Biểu cảm, báo cáo và nút mở phản hồi
-│   │   │       ├── ReviewReplies.tsx  # Đọc, gửi và xóa phản hồi
-│   │   │       ├── reviewsApi.ts  # Hàm gọi REST API của nhóm
-│   │   │       └── reviewTypes.ts  # Kiểu dữ liệu của nhóm
+│   │   │       ├── ReviewInteractions.jsx  # Biểu cảm, báo cáo và nút mở phản hồi
+│   │   │       ├── ReviewReplies.jsx  # Đọc, gửi và xóa phản hồi
+│   │   │       ├── reviewsApi.js  # Hàm gọi REST API của nhóm
+│   │   │       └── reviewTypes.js  # Hợp đồng dữ liệu ghi bằng JSDoc
 │   │   ├── pages/  # Điểm vào theo URL, ghép các thành phần
-│   │   │   ├── AccountPage.tsx  # Điều hướng giữa bốn mục Trang cá nhân
-│   │   │   ├── AdminPage.tsx  # Kiểm tra quyền truy cập trước khi mở bảng quản trị
-│   │   │   ├── AuthPage.tsx  # Màn hình đăng nhập và đăng ký
-│   │   │   ├── CommunityPage.tsx  # Bảng tin và bộ lọc đánh giá
-│   │   │   ├── ContactPage.tsx  # Ghép form, phần hướng dẫn và hộp thư góp ý
-│   │   │   ├── ExplorePage.tsx  # Ghép tìm kiếm, bộ lọc và danh sách quán
-│   │   │   ├── InfoPage.tsx  # Thông tin website
-│   │   │   └── PlaceDetailPage.tsx  # Ghép thông tin quán, menu, bản đồ và đánh giá
+│   │   │   ├── AccountPage.jsx  # Điều hướng giữa bốn mục Trang cá nhân
+│   │   │   ├── AdminPage.jsx  # Kiểm tra quyền truy cập trước khi mở bảng quản trị
+│   │   │   ├── AuthPage.jsx  # Màn hình đăng nhập và đăng ký
+│   │   │   ├── CommunityPage.jsx  # Bảng tin và bộ lọc đánh giá
+│   │   │   ├── ContactPage.jsx  # Ghép form, phần hướng dẫn và hộp thư góp ý
+│   │   │   ├── ExplorePage.jsx  # Ghép tìm kiếm, bộ lọc và danh sách quán
+│   │   │   ├── InfoPage.jsx  # Thông tin website
+│   │   │   └── PlaceDetailPage.jsx  # Ghép thông tin quán, menu, bản đồ và đánh giá
 │   │   ├── shared/  # Thành phần và tiện ích dùng ở nhiều tính năng
 │   │   │   ├── api/  # Nền HTTP, kiểu phản hồi chung và upload
-│   │   │   │   ├── apiTypes.ts  # Dạng phản hồi chuẩn và dữ liệu phân trang
-│   │   │   │   ├── http.ts  # Đính token, gửi HTTP và xử lý lỗi
-│   │   │   │   └── uploadApi.ts  # Gửi tệp dưới dạng multipart
+│   │   │   │   ├── apiTypes.js  # JSDoc cho phản hồi chuẩn và dữ liệu phân trang
+│   │   │   │   ├── http.js  # Đính token, gửi HTTP và xử lý lỗi
+│   │   │   │   └── uploadApi.js  # Gửi tệp dưới dạng multipart
 │   │   │   ├── hooks/  # Quản lý tải dữ liệu và chuyển động dùng chung
-│   │   │   │   ├── useResource.ts  # Tải dữ liệu, tải lại và hủy yêu cầu cũ
-│   │   │   │   └── useTilt.ts  # Điều khiển hiệu ứng nghiêng theo con trỏ
+│   │   │   │   ├── useResource.js  # Tải dữ liệu, tải lại và hủy yêu cầu cũ
+│   │   │   │   └── useTilt.js  # Điều khiển hiệu ứng nghiêng theo con trỏ
 │   │   │   ├── ui/  # Thành phần giao diện dùng chung
-│   │   │   │   ├── Brand.tsx
-│   │   │   │   ├── ErrorBoundary.tsx
-│   │   │   │   ├── Icon.tsx
-│   │   │   │   ├── Modal.tsx
-│   │   │   │   ├── Pagination.tsx
-│   │   │   │   ├── Photo.tsx
+│   │   │   │   ├── Brand.jsx
+│   │   │   │   ├── ErrorBoundary.jsx
+│   │   │   │   ├── Icon.jsx
+│   │   │   │   ├── Modal.jsx
+│   │   │   │   ├── Pagination.jsx
+│   │   │   │   ├── Photo.jsx
 │   │   │   │   ├── Select.css
-│   │   │   │   ├── Select.tsx
-│   │   │   │   ├── States.tsx
-│   │   │   │   └── ToastContext.tsx
-│   │   │   └── format.ts  # Định dạng ngày, tiền và kiểm tra ảnh
+│   │   │   │   ├── Select.jsx
+│   │   │   │   ├── States.jsx
+│   │   │   │   └── ToastContext.jsx
+│   │   │   └── format.js  # Định dạng ngày, tiền và kiểm tra ảnh
 │   │   ├── styles/  # CSS nền và các quy tắc giao diện dùng chung hiện có
 │   │   │   └── global.css  # Kiểu nền và quy tắc hiển thị hiện có
-│   │   └── main.tsx  # Khởi động React và gắn các provider
+│   │   └── main.jsx  # Khởi động React và gắn các provider
 │   ├── tests/  # Kiểm thử React, hợp đồng API và trình duyệt
 │   │   ├── e2e/
-│   │   │   └── app.spec.ts
-│   │   └── frontend.test.tsx
+│   │   │   └── app.spec.js
+│   │   └── frontend.test.jsx
 │   ├── .env.example
 │   ├── .gitignore
-│   ├── index.html
+│   ├── index.html  # HTML gốc, nạp main.jsx
 │   ├── package-lock.json
 │   ├── package.json
-│   ├── playwright.config.ts
+│   ├── playwright.config.js
 │   ├── README.md
-│   ├── tsconfig.json
-│   ├── vite.config.ts
-│   └── vitest.config.ts
+│   ├── vite.config.js
+│   └── vitest.config.js
 ├── .dockerignore
 ├── .env.example
 ├── .gitignore
@@ -272,18 +271,28 @@ IE104-FoodReview-VNU/
 
 ## Tìm đúng file khi sửa
 
+### Các tệp thay đổi khi chuyển frontend sang JavaScript
+
+- Toàn bộ tệp nguồn, tệp kiểm thử và cấu hình `.tsx` trong cây trước đó được đổi thành `.jsx`. Các tệp `.ts` chuyển thành `.js`, gồm tám tệp `*Types.js` dùng JSDoc để giải thích dữ liệu.
+- `frontend/index.html` nạp `main.jsx`. `frontend/package.json` và `frontend/package-lock.json` bỏ lệnh build TypeScript và các phụ thuộc TypeScript trực tiếp. `frontend/tsconfig.json` được xóa.
+- `frontend/vitest.config.js` nhận tệp kiểm thử JavaScript và JSX. `frontend/tests/frontend.test.jsx` kiểm thử thêm liên kết ngoài và việc xử lý lỗi từ phiên đăng nhập cũ.
+- `frontend/src/shared/api/http.js` phân biệt lỗi của phiên cũ và phiên hiện tại. `frontend/src/shared/format.js` kiểm tra URL ngoài trước khi `frontend/src/pages/PlaceDetailPage.jsx` hiển thị liên kết.
+- `README.md`, `frontend/README.md` và tài liệu này mô tả công nghệ, cách chạy và cây thư mục sau khi chuyển đổi.
+
+### Nơi chỉnh từng tính năng
+
 | Công việc | File cần mở |
 | --- | --- |
-| Đổi cách hiện một thẻ quán | `frontend/src/features/places/RestaurantCard.tsx` |
+| Đổi cách hiện một thẻ quán | `frontend/src/features/places/RestaurantCard.jsx` |
 | Đổi tiêu chí xếp quán trước khi phân trang | `backend/FoodReview.Api/Services/PlaceService.cs` |
-| Đổi ô viết hoặc danh sách phản hồi | `frontend/src/features/reviews/ReviewReplies.tsx` |
-| Đổi hợp đồng API phản hồi | `frontend/src/features/reviews/reviewsApi.ts` và `backend/FoodReview.Api/DTOs/ReviewReplyDtos.cs` |
+| Đổi ô viết hoặc danh sách phản hồi | `frontend/src/features/reviews/ReviewReplies.jsx` |
+| Đổi hợp đồng API phản hồi | `frontend/src/features/reviews/reviewsApi.js` và `backend/FoodReview.Api/DTOs/ReviewReplyDtos.cs` |
 | Đổi cách lưu hoặc tải phản hồi | `backend/FoodReview.Api/Services/ReviewReplyService.cs` |
-| Đổi cách hiển thị lịch sử báo cáo | `frontend/src/features/account/MyReports.tsx` |
-| Đổi nhãn trạng thái báo cáo trên nhiều trang | `frontend/src/features/reports/reportLabels.ts` |
+| Đổi cách hiển thị lịch sử báo cáo | `frontend/src/features/account/MyReports.jsx` |
+| Đổi nhãn trạng thái báo cáo trên nhiều trang | `frontend/src/features/reports/reportLabels.js` |
 | Đổi truy vấn lịch sử báo cáo | `backend/FoodReview.Api/Services/ReportService.cs` |
-| Đổi thao tác kiểm duyệt | `frontend/src/features/admin/AdminDashboard.tsx` và `backend/FoodReview.Api/Services/AdminService.cs` |
-| Đổi quy tắc gửi góp ý | `frontend/src/features/contact/ContactForm.tsx` và `backend/FoodReview.Api/Controllers/ContactController.cs` |
+| Đổi thao tác kiểm duyệt | `frontend/src/features/admin/AdminDashboard.jsx` và `backend/FoodReview.Api/Services/AdminService.cs` |
+| Đổi quy tắc gửi góp ý | `frontend/src/features/contact/ContactForm.jsx` và `backend/FoodReview.Api/Controllers/ContactController.cs` |
 
 ## Cách đặt file mới
 

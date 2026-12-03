@@ -6,7 +6,7 @@ Nền tảng khám phá và đánh giá quán ăn quanh Làng Đại học. Ngư
 
 ## Công nghệ và kiến trúc
 
-- **Frontend:** React 19, TypeScript, Vite; SPA gọi REST API qua `/api`.
+- **Frontend:** HTML, CSS, JavaScript và React 19. Vite biên dịch JSX và đóng gói giao diện gọi REST API qua `/api`.
 - **Backend:** ASP.NET Core 9 Web API, Dapper, JWT; Swagger tại `/swagger` khi chạy môi trường Development.
 - **Database:** PostgreSQL 16 với pgvector; schema nguồn ở `docs/schema.sql`, được áp dụng khi API khởi động.
 - **AI/RAG:** Gemini API tạo embedding và câu trả lời; tìm kiếm vector quán/review trong PostgreSQL rồi đưa ngữ cảnh truy xuất vào câu trả lời.
@@ -65,7 +65,7 @@ Tại thư mục gốc, chạy `docker compose ps`, rồi kiểm tra số quán 
 (Invoke-RestMethod 'http://127.0.0.1:5057/api/places').data.totalCount
 ```
 
-Database mới có 52 thẻ. Khi API hiện dữ liệu cũ, dùng `docker compose up -d --build api` trong đúng bản clone. API đọc `catalog.json` đã đóng gói trong image và tự nhập những quán còn thiếu theo slug. Giữ volume PostgreSQL để giữ quán, tài khoản, lời nhắn và đánh giá đã lưu.
+Database mới có 57 thẻ. Khi API hiện dữ liệu cũ, dùng `docker compose up -d --build api` trong đúng bản clone. API đọc `catalog.json` đã đóng gói trong image và tự nhập những quán còn thiếu theo slug. Giữ volume PostgreSQL để giữ quán, tài khoản, lời nhắn và đánh giá đã lưu.
 
 Khi API khởi động với Gemini key, backend tự đồng bộ embedding cho quán và đánh giá có trong database. Nếu chưa có key, API vẫn chạy với tìm kiếm từ khóa dự phòng; link Google Maps không cần Gemini key. Không đặt Gemini key trong `frontend/.env.local` hoặc bất kỳ biến `VITE_*` nào.
 

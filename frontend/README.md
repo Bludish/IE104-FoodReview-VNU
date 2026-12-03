@@ -1,6 +1,6 @@
 # Foodie Review · React frontend
 
-Frontend React + TypeScript + Vite, kế thừa màu xanh đậm/nền kem, font Noto Serif/Plus Jakarta Sans và các màn hình của Google Stitch. Giao diện kết nối REST API hiện tại, bao gồm trợ lý AI và thông tin Google Maps từ DTO địa điểm.
+Frontend dùng HTML, CSS và JavaScript với React. `index.html` chứa khung trang, `src/main.jsx` khởi động React. Các file `.jsx` dựng giao diện, file `.js` xử lý logic và gọi API, còn các file `.css` quy định cách hiển thị. Vite đóng gói giao diện và chuyển các yêu cầu `/api` đến backend khi phát triển.
 
 ## Chạy tại máy
 
@@ -33,7 +33,7 @@ Không dùng Three.js/GSAP hoặc thư viện animation. Hook `useTilt` giới h
 
 ## Hợp đồng API
 
-Mỗi nhóm trong `src/features/` chứa API client và kiểu dữ liệu riêng. `src/shared/api/http.ts` xử lý yêu cầu HTTP, token và lỗi dùng chung. Hãy đối chiếu endpoint với controller thực tế.
+Mỗi nhóm trong `src/features/` chứa các hàm gọi API và ghi chú JSDoc mô tả dữ liệu trả về. `src/shared/api/http.js` xử lý yêu cầu HTTP, token và lỗi dùng chung. Hãy đối chiếu endpoint với controller thực tế.
 
 | Nhóm | API |
 |---|---|

@@ -18,46 +18,54 @@ Luồng chatbot: câu hỏi (và tùy chọn tọa độ do người dùng chủ
 ## Bố cục repository
 
 ```text
-backend/FoodReview.Api/   ASP.NET Core API, controllers, DTOs, services, schema.sql
-frontend/                 React + TypeScript SPA
-docs/schema.sql           PostgreSQL schema, seed/migration-safe DDL và pgvector tables
-docs/                     Đặc tả, kiến trúc, hướng dẫn thu thập dữ liệu
-docker-compose.yml        PostgreSQL + API
+frontend/src/app/         Định tuyến và bố cục chung
+frontend/src/pages/       Các trang ghép giao diện theo URL
+frontend/src/features/    Giao diện, API client và kiểu dữ liệu theo tính năng
+frontend/src/shared/      HTTP client, hook và thành phần dùng chung
+backend/FoodReview.Api/   API ASP.NET Core, dịch vụ, DTO và dữ liệu seed
+data/source/              Tệp thu thập dùng để đối chiếu nguồn
+docs/schema.sql           Schema PostgreSQL và các nâng cấp hiện có
+docker-compose.yml        PostgreSQL và API
 ```
+
+Xem [cây thư mục đầy đủ và cách tìm file](docs/PROJECT-STRUCTURE.md). Dữ liệu thu thập nằm ở [data/source/restaurants.json](data/source/restaurants.json). API đọc danh mục seed từ [Data/catalog.json](backend/FoodReview.Api/Data/catalog.json).
 
 ## Chạy dự án
 
 ### 1. API và PostgreSQL
 
-Cần Docker Desktop đang chạy. Mỗi thành viên muốn bật chatbot Gemini cần tự tạo API key trong Google AI Studio. Key không nằm trong Git; không gửi key riêng của bạn cho nhóm và không commit file `.env`.
-
-```powershell
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-notepad .env
-```
-
-Trong `.env`, điền key của bạn vào biến `GEMINI_API_KEY`, lưu file, rồi chạy tại thư mục gốc:
+Cần Docker Desktop đang chạy. Mở PowerShell trong bản clone có file `backend/FoodReview.Api/Data/catalog.json`. Để chạy API, PostgreSQL và tự nạp danh sách quán, dùng lệnh sau từ thư mục gốc.
 
 ```powershell
 docker compose up --build -d
 ```
 
-- API/Swagger: `http://localhost:5000/swagger`
-- PostgreSQL: `localhost:5432` (database `foodreview`)
+- API/Swagger: `http://127.0.0.1:5057/swagger`
+- PostgreSQL: `127.0.0.1:55477` (database `foodreview`)
 
-Nếu không đặt `GEMINI_API_KEY`, API vẫn chạy và chatbot dùng tìm kiếm từ khóa dự phòng. Khi có key, API tự đồng bộ embedding cho dữ liệu quán/review còn thiếu hoặc chưa dùng embedding model hiện tại lúc khởi động. Endpoint quản trị `POST /api/chat/sync` cũng có thể dùng để đồng bộ thủ công.
+Gemini là tùy chọn. Backend dùng tìm kiếm từ khóa khi chưa có key. Google yêu cầu người sử dụng Gemini API đủ 18 tuổi và giới hạn tích hợp trong ứng dụng hướng đến hoặc có khả năng được người dưới 18 tuổi sử dụng. Xem [điều khoản Gemini API](https://ai.google.dev/gemini-api/terms).
+
+Với môi trường đáp ứng điều khoản của Google, người quản lý triển khai có thể sao chép `.env.example` thành `.env` ở thư mục gốc và cấu hình `GEMINI_API_KEY` tại đó, rồi chạy `docker compose up -d --force-recreate api` để API đọc cấu hình mới. Giữ khóa ở backend và ngoài Git.
 
 ### 2. Frontend React
 
 ```powershell
 cd frontend
-if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
-notepad .env.local
 npm.cmd ci
 npm.cmd run dev
 ```
 
-Trong `frontend/.env.local`, đặt `API_PROXY_TARGET=http://localhost:5000` để frontend gửi yêu cầu đến API chạy bằng Docker. Mở địa chỉ Vite in trong terminal (mặc định `http://127.0.0.1:5173`). Nếu API chạy bằng `dotnet run` thay vì Docker, dùng `http://localhost:5114`. Sau khi sửa file môi trường, khởi động lại Vite.
+Mở địa chỉ Vite in trong terminal. Vite ưu tiên cổng 5173 rồi tự chọn cổng kế tiếp nếu 5173 đang bận. Vite mặc định gọi API Docker tại `http://127.0.0.1:5057`. Nếu `frontend/.env.local` đã có `API_PROXY_TARGET` từ trước, cập nhật nó thành địa chỉ này. Với backend chạy bằng `dotnet run`, đặt `API_PROXY_TARGET=http://127.0.0.1:5114`. Khởi động lại Vite sau khi đổi địa chỉ.
+
+### Kiểm tra danh sách quán
+
+Tại thư mục gốc, chạy `docker compose ps`, rồi kiểm tra số quán bằng PowerShell.
+
+```powershell
+(Invoke-RestMethod 'http://127.0.0.1:5057/api/places').data.totalCount
+```
+
+Database mới có 52 thẻ. Khi API hiện dữ liệu cũ, dùng `docker compose up -d --build api` trong đúng bản clone. API đọc `catalog.json` đã đóng gói trong image và tự nhập những quán còn thiếu theo slug. Giữ volume PostgreSQL để giữ quán, tài khoản, lời nhắn và đánh giá đã lưu.
 
 Khi API khởi động với Gemini key, backend tự đồng bộ embedding cho quán và đánh giá có trong database. Nếu chưa có key, API vẫn chạy với tìm kiếm từ khóa dự phòng; link Google Maps không cần Gemini key. Không đặt Gemini key trong `frontend/.env.local` hoặc bất kỳ biến `VITE_*` nào.
 
@@ -66,6 +74,14 @@ Khi API khởi động với Gemini key, backend tự đồng bộ embedding cho
 Link mở/chỉ đường Google Maps dùng tọa độ của quán và không cần Maps API key. Để hiện bản đồ nhúng ở trang chi tiết, bật **Maps Embed API**, tạo key riêng, giới hạn key cho Maps Embed API và website/referrer của frontend, rồi đặt `VITE_GOOGLE_MAPS_EMBED_API_KEY` trong `frontend/.env.local`. Đây là key công khai phía trình duyệt nên phải áp dụng giới hạn; không dùng Gemini key ở frontend.
 
 ## Dữ liệu và RAG
+
+Trang Cộng đồng lấy các đánh giá công khai từ `GET /api/reviews/community`. Trang Liên hệ lưu góp ý vào PostgreSQL. Khi quản trị viên đăng nhập, hộp thư góp ý xuất hiện ngay trên trang Liên hệ.
+
+Backend tự nạp [danh sách quán](backend/FoodReview.Api/Data/catalog.json) khi khởi động. Danh sách thêm 20 quán có nguồn công khai và 30 quán demo bên cạnh dữ liệu mẫu. Chạy lại API sẽ bỏ qua những quán đã có cùng slug và giữ nguyên thực đơn đã lưu của chúng.
+
+Mỗi quán có thẻ chi tiết và thực đơn tham khảo. Quán có nguồn công khai hiển thị liên kết để đối chiếu giá, giờ và địa chỉ. Các thẻ ghi **Quán demo** dùng thực đơn và giá minh họa. Chúng không nhận đánh giá và không xuất hiện trong đề xuất của chatbot.
+
+Sáu ảnh dùng cho các thẻ demo được tạo bằng ImageGen và lưu trong [thư mục ảnh demo](frontend/public/images/catalog-demo). Prompt yêu cầu ảnh món ăn chân thực, khung ngang, ánh sáng tự nhiên và bối cảnh bàn ăn sinh viên Việt Nam, không có người hay chữ. Sáu món làm chủ đề gồm cơm tấm sườn trứng, phở bò, bánh tráng nướng và xiên, trà sữa và trà đào, lẩu gà sả và cơm đậu hũ chay.
 
 - `Places.Latitude` / `Places.Longitude` là tọa độ quán, không phải trường URL Google Maps. Link được tạo từ tọa độ khi trả DTO.
 - `PlaceEmbeddings` và `ReviewEmbeddings` lưu nội dung truy xuất, vector 768 chiều, model embedding và thời điểm đồng bộ.

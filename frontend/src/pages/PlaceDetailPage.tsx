@@ -5,24 +5,26 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
-import { api } from "../services/api";
-import { useResource } from "../hooks/useResource";
-import { positiveInt } from "../hooks/usePlaceFilters";
-import { useTilt } from "../hooks/useTilt";
-import { useAuth } from "../contexts/AuthContext";
-import { Icon } from "../components/common/Icon";
-import { Photo } from "../components/common/Photo";
+import { placesApi } from "../features/places/placesApi";
+import { reviewsApi } from "../features/reviews/reviewsApi";
+import { useResource } from "../shared/hooks/useResource";
+import { positiveInt } from "../features/places/usePlaceFilters";
+import { useTilt } from "../shared/hooks/useTilt";
+import { useAuth } from "../features/account/AuthContext";
+import { Icon } from "../shared/ui/Icon";
+import { Photo } from "../shared/ui/Photo";
 import {
   EmptyState,
   ErrorState,
   LoadingCards,
-} from "../components/common/States";
-import { Pagination } from "../components/common/Pagination";
-import { Modal } from "../components/common/Modal";
-import { SaveButton } from "../components/places/RestaurantCard";
-import { ReviewForm } from "../components/reviews/ReviewForm";
-import { ReviewCard } from "../components/reviews/ReviewCard";
-import { money, priceRange, safeReturnTo } from "../utils/format";
+} from "../shared/ui/States";
+import { Pagination } from "../shared/ui/Pagination";
+import { SaveButton } from "../features/places/RestaurantCard";
+import { ReviewForm } from "../features/reviews/ReviewForm";
+import { ReviewCard } from "../features/reviews/ReviewCard";
+import { AutomaticReviewCard } from "../features/reviews/AutomaticReviewCard";
+import { automaticReviews } from "../features/reviews/automaticReviews";
+import { money, priceRange, safeReturnTo } from "../shared/format";
 
 export function PlaceDetailPage() {
   const { slug = "" } = useParams();
@@ -30,27 +32,30 @@ export function PlaceDetailPage() {
     location = useLocation();
   const detail = useResource(
     useCallback(
-      (signal: AbortSignal) => api.place(slug, signal),
+      (signal: AbortSignal) => placesApi.place(slug, signal),
       [slug, user?.id],
     ),
+    true,
   );
   const [params, setParams] = useSearchParams();
   const page = positiveInt(params.get("reviews"));
   const placeId = detail.data?.id,
-    published = detail.data?.status === 1;
+    showReviews = detail.data?.status === 1 && !detail.data.isDemo;
   const reviews = useResource(
     useCallback(
       (signal: AbortSignal) =>
-        placeId && published
-          ? api.reviews(placeId, page, signal)
+        placeId && showReviews
+          ? reviewsApi.reviews(placeId, page, signal)
           : Promise.resolve(null),
-      [placeId, published, page],
+      [placeId, showReviews, page],
     ),
   );
-  const [write, setWrite] = useState(false);
+  const [formVersion, resetForm] = useState(0);
   const tilt = useTilt(2);
-  const [writeBusy, setWriteBusy] = useState(false),
-    [writeDirty, setWriteDirty] = useState(false);
+  useEffect(() => {
+    if (!placeId || location.hash !== "#viet-danh-gia") return;
+    document.getElementById("viet-danh-gia")?.scrollIntoView({ block: "start" });
+  }, [placeId, location.hash]);
   useEffect(() => {
     if (reviews.data && page > Math.max(1, reviews.data.totalPages))
       setParams(
@@ -66,23 +71,13 @@ export function PlaceDetailPage() {
     reviews.retry();
     detail.retry();
   };
-  const closeWrite = () => {
-    if (
-      !writeBusy &&
-      (!writeDirty ||
-        window.confirm(
-          "Đóng trình viết đánh giá? Các thay đổi chưa lưu sẽ bị bỏ.",
-        ))
-    )
-      setWrite(false);
-  };
-  if (detail.loading)
+  if (detail.loading && !detail.data)
     return (
       <div className="container page-space">
         <LoadingCards count={3} />
       </div>
     );
-  if (detail.error)
+  if (detail.error && !detail.data)
     return (
       <div className="container page-space">
         <Link className="back-link" to="/">
@@ -119,8 +114,9 @@ export function PlaceDetailPage() {
   return (
     <div className="container page-space">
       <div className="detail-toolbar">
-        <Link className="back-link" to={from} state={{ preserveScroll: true }}>
-          ← Quay lại danh sách
+        <Link className="detail-back-link" to={from} state={{ preserveScroll: true }}>
+          <span className="detail-back-icon"><Icon name="arrowLeft" size={17} /></span>
+          Quay lại danh sách
         </Link>
         <SaveButton place={place} label />
       </div>
@@ -138,29 +134,22 @@ export function PlaceDetailPage() {
                 ? place.averageRating.toFixed(1)
                 : "Chưa có điểm"}
             </strong>
-            <a href="#reviews">{place.reviewCount} đánh giá</a>
+            <a href="#reviews">
+              {place.isDemo ? "Xem đánh giá tự động" : `${place.reviewCount} đánh giá từ cộng đồng`}
+            </a>
           </div>
           <p>
             <Icon name="pin" size={18} />
             {place.areaName}
           </p>
           <div className="detail-price">
-            {priceRange(place.priceMin, place.priceMax)}
-            <small>Khoảng giá tham khảo</small>
+            {place.sourceUrl && place.priceMax === 0 ? "Chưa có giá" : priceRange(place.priceMin, place.priceMax)}
+            <small>{place.isDemo ? "Khoảng giá minh họa" : "Khoảng giá tham khảo"}</small>
           </div>
-          {user ? (
-            <button className="button primary" onClick={() => setWrite(true)}>
-              <Icon name="message" size={17} />
-              Chia sẻ trải nghiệm
-            </button>
-          ) : (
-            <Link
-              className="button primary"
-              to={`/dang-nhap?next=${encodeURIComponent(location.pathname)}`}
-            >
-              Đăng nhập để đánh giá
-              <Icon name="arrow" size={17} />
-            </Link>
+          {place.isDemo && (
+            <p className="place-data-note">
+              Thông tin địa điểm và thực đơn trong hồ sơ này là dữ liệu minh họa.
+            </p>
           )}
         </div>
       </section>
@@ -177,7 +166,7 @@ export function PlaceDetailPage() {
             <div className="section-heading">
               <div>
                 <span className="eyebrow">Lên món thôi</span>
-                <h2>Thực đơn tham khảo</h2>
+                <h2>{place.isDemo ? "Thực đơn minh họa" : "Thực đơn tham khảo"}</h2>
               </div>
               <Icon name="fork" />
             </div>
@@ -189,7 +178,7 @@ export function PlaceDetailPage() {
                       <h3>{item.name}</h3>
                       {item.note && <p>{item.note}</p>}
                     </div>
-                    <strong>{money(item.price)}</strong>
+                    <strong>{place.sourceUrl && item.price === 0 ? "Chưa có giá" : money(item.price)}</strong>
                   </div>
                 ))}
               </div>
@@ -197,49 +186,60 @@ export function PlaceDetailPage() {
               <p className="muted">Quán chưa cập nhật thực đơn.</p>
             )}
           </section>
-          <section className="detail-section" id="reviews">
+          <section className="detail-section" id="reviews" aria-labelledby="place-reviews-title">
             <div className="section-heading">
               <div>
                 <span className="eyebrow">Ăn rồi, kể lại</span>
-                <h2>Đánh giá từ cộng đồng</h2>
+                <h2 id="place-reviews-title">Đánh giá quán</h2>
               </div>
-              {user && (
-                <button
-                  className="button secondary button-small"
-                  onClick={() => setWrite(true)}
-                >
-                  Viết đánh giá
-                </button>
-              )}
             </div>
-            {reviews.loading ? (
-              <p role="status" className="loading-text">
-                Đang tải đánh giá…
-              </p>
-            ) : reviews.error ? (
-              <ErrorState error={reviews.error} onRetry={reviews.retry} />
-            ) : reviews.data?.items.length ? (
-              <>
-                <div className="review-list">
-                  {reviews.data.items.map((review) => (
+            {!place.isDemo && (
+              <div className="review-card place-review-composer" id="viet-danh-gia">
+                <h3>Viết đánh giá của bạn</h3>
+                {user ? (
+                  <ReviewForm
+                    key={`${place.id}-${user.id}-${formVersion}`}
+                    placeId={place.id}
+                    onSaved={() => {
+                      resetForm((version) => version + 1);
+                      if (page !== 1) changePage(1);
+                      changed();
+                    }}
+                  />
+                ) : (
+                  <Link
+                    className="button secondary"
+                    to={`/dang-nhap?next=${encodeURIComponent(location.pathname + "#viet-danh-gia")}`}
+                  >
+                    Đăng nhập để đánh giá <Icon name="arrow" size={17} />
+                  </Link>
+                )}
+              </div>
+            )}
+            <div className="review-list">
+              {!place.isDemo && (
+                reviews.loading ? (
+                  <p role="status" className="loading-text">Đang tải đánh giá từ cộng đồng…</p>
+                ) : reviews.error ? (
+                  <ErrorState error={reviews.error} onRetry={reviews.retry} />
+                ) : reviews.data?.items.length ? (
+                  reviews.data.items.map((review) => (
                     <ReviewCard
                       key={`${review.id}-${review.updatedAt}`}
                       review={review}
                       onChanged={changed}
                     />
-                  ))}
-                </div>
-                <Pagination
-                  page={page}
-                  totalPages={reviews.data.totalPages}
-                  onChange={changePage}
-                />
-              </>
-            ) : (
-              <EmptyState
-                title="Hãy là người kể đầu tiên"
-                description="Một đánh giá chân thật có thể giúp ai đó chọn được bữa ăn ngon."
-              />
+                  ))
+                ) : (
+                  <p className="place-review-note">Quán chưa có đánh giá từ cộng đồng.</p>
+                )
+              )}
+              {(place.isDemo || page === 1) && automaticReviews(place).map((review) => (
+                <AutomaticReviewCard key={review.id} review={review} place={place} />
+              ))}
+            </div>
+            {!place.isDemo && reviews.data && (
+              <Pagination page={page} totalPages={reviews.data.totalPages} onChange={changePage} />
             )}
           </section>
         </div>
@@ -260,46 +260,42 @@ export function PlaceDetailPage() {
               <p>{place.address}</p>
             </div>
           </div>
-          <a
+          {!place.isDemo && <a
             className="button primary"
-            href={place.googleMapsUrl || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`}
+            href={place.googleMapsUrl || (place.sourceUrl
+              ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.name}, ${place.address}`)}`
+              : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`)}
             target="_blank"
             rel="noopener noreferrer"
           >
-            Mở Google Maps
+            {place.sourceUrl && !place.googleMapsUrl ? "Tìm trên Google Maps" : "Mở Google Maps"}
             <Icon name="arrow" size={17} />
-          </a>
-          {mapsEmbedUrl ? (
+          </a>}
+          {!place.isDemo && (mapsEmbedUrl ? (
             <iframe className="place-map-embed" title={`Bản đồ vị trí ${place.name}`} src={mapsEmbedUrl} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
           ) : (
             <p className="map-embed-note">Bản đồ nhúng cần Maps Embed API key; link chỉ đường dùng tọa độ đã lưu của quán.</p>
+          ))}
+          {place.sourceUrl && place.sourceUrl !== place.photoSourceUrl && (
+            <p className="sidebar-note">
+              <a href={place.sourceUrl} target="_blank" rel="noopener noreferrer">
+                {place.isDemo ? "Tham khảo ý tưởng thực đơn" : "Xem nguồn công khai"}
+              </a>
+            </p>
+          )}
+          {place.photoSourceUrl && (
+            <p className="sidebar-note">
+              <a href={place.photoSourceUrl} target="_blank" rel="noopener noreferrer">
+                {place.photoSourceUrl === place.sourceUrl ? "Xem thông tin và ảnh tại nguồn" : "Xem ảnh tại nguồn"}
+              </a>
+            </p>
           )}
           <p className="sidebar-note">
-            Giá và giờ mở cửa có thể thay đổi. Bạn nên kiểm tra thông tin trước
-            khi ghé.
+            {place.isDemo ? "Giờ mở cửa là thông tin minh họa."
+              : "Thông tin công khai có thể đã thay đổi. Hãy xác nhận trước khi ghé."}
           </p>
         </aside>
       </div>
-      {write && user && (
-        <Modal
-          title={`Đánh giá ${place.name}`}
-          busy={writeBusy}
-          onClose={closeWrite}
-        >
-          <ReviewForm
-            placeId={place.id}
-            onBusyChange={setWriteBusy}
-            onDirtyChange={setWriteDirty}
-            onCancel={() => setWrite(false)}
-            onSaved={() => {
-              setWriteBusy(false);
-              setWrite(false);
-              if (page !== 1) changePage(1);
-              changed();
-            }}
-          />
-        </Modal>
-      )}
     </div>
   );
 }

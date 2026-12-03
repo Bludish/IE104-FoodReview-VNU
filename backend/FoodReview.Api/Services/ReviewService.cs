@@ -24,7 +24,7 @@ public class ReviewService : IReviewService
         using var conn = _dbFactory.CreateConnection();
 
         var place = await conn.QueryFirstOrDefaultAsync<PlaceStatusRow>(
-            "SELECT Id, Name, Status FROM Places WHERE Id = @Id", new { Id = placeId });
+            "SELECT Id, Name, Status, IsDemo FROM Places WHERE Id = @Id", new { Id = placeId });
 
         if (place == null)
         {
@@ -33,6 +33,11 @@ public class ReviewService : IReviewService
         if (place.Status == PlaceStatus.Hidden)
         {
             throw new KeyNotFoundException("Địa điểm đã bị ẩn.");
+        }
+
+        if (place.IsDemo)
+        {
+            throw new UnauthorizedAccessException("Hồ sơ minh họa chưa nhận đánh giá từ cộng đồng.");
         }
 
         var user = await conn.QueryFirstOrDefaultAsync<User>(
@@ -171,12 +176,45 @@ public class ReviewService : IReviewService
         return true;
     }
 
+    public async Task<PagedResult<ReviewDto>> GetCommunityReviewsAsync(int pageIndex, int pageSize, bool withPhotos, bool fiveStars)
+    {
+        using var conn = _dbFactory.CreateConnection();
+        const string scope = @"
+            FROM Reviews r
+            JOIN Places p ON r.PlaceId = p.Id
+            JOIN Users u ON r.UserId = u.Id
+            WHERE r.Status = 1 AND p.Status = 1 AND NOT p.IsDemo
+              AND (NOT @FiveStars OR r.Rating = 5)
+              AND (NOT @WithPhotos OR EXISTS (SELECT 1 FROM ReviewImages i WHERE i.ReviewId = r.Id))";
+        var parameters = new { FiveStars = fiveStars, WithPhotos = withPhotos, PageSize = pageSize, Offset = (pageIndex - 1) * pageSize };
+        int totalCount;
+        List<ReviewRow> rows;
+        using (var result = await conn.QueryMultipleAsync($@"
+            SELECT COUNT(1) {scope};
+            SELECT r.Id, r.PlaceId, p.Name AS PlaceName, p.Slug AS PlaceSlug,
+                u.Id AS AuthorId, u.DisplayName AS AuthorName, u.AvatarUrl AS AuthorAvatar,
+                r.Rating, r.Content, r.Status, r.CreatedAt, r.UpdatedAt
+            {scope}
+            ORDER BY r.CreatedAt DESC, r.Id DESC
+            LIMIT @PageSize OFFSET @Offset;", parameters))
+        {
+            totalCount = await result.ReadSingleAsync<int>();
+            rows = (await result.ReadAsync<ReviewRow>()).AsList();
+        }
+        var items = await ReadReviewDtosAsync(conn, rows);
+        return new PagedResult<ReviewDto>(items, totalCount, pageIndex, pageSize,
+            (int)Math.Ceiling(totalCount / (double)pageSize));
+    }
+
     public async Task<PagedResult<ReviewDto>> GetReviewsByPlaceAsync(int placeId, int pageIndex = 1, int pageSize = 10)
     {
         using var conn = _dbFactory.CreateConnection();
 
         var totalCount = await conn.ExecuteScalarAsync<int>(
-            "SELECT COUNT(1) FROM Reviews WHERE PlaceId = @PlaceId AND Status = 1", new { PlaceId = placeId });
+            """
+            SELECT COUNT(1) FROM Reviews r JOIN Places p ON r.PlaceId = p.Id
+            WHERE r.PlaceId = @PlaceId AND r.Status = 1 AND p.Status = 1
+            """, new { PlaceId = placeId });
 
         var sql = @"
             SELECT 
@@ -186,8 +224,8 @@ public class ReviewService : IReviewService
             FROM Reviews r
             JOIN Users u ON r.UserId = u.Id
             JOIN Places p ON r.PlaceId = p.Id
-            WHERE r.PlaceId = @PlaceId AND r.Status = 1
-            ORDER BY r.CreatedAt DESC
+            WHERE r.PlaceId = @PlaceId AND r.Status = 1 AND p.Status = 1
+            ORDER BY r.CreatedAt DESC, r.Id DESC
             LIMIT @PageSize OFFSET @Offset";
 
         var rows = await conn.QueryAsync<ReviewRow>(sql, new
@@ -197,26 +235,7 @@ public class ReviewService : IReviewService
             Offset = (pageIndex - 1) * pageSize
         });
 
-        var items = new List<ReviewDto>();
-        foreach (var row in rows)
-        {
-            var images = (await conn.QueryAsync<ReviewImageDto>(
-                "SELECT Id, ImageUrl, AltText FROM ReviewImages WHERE ReviewId = @ReviewId",
-                new { ReviewId = row.Id })).AsList();
-
-            items.Add(new ReviewDto(
-                row.Id,
-                row.PlaceId,
-                row.PlaceName,
-                new ReviewAuthorDto(row.AuthorId, row.AuthorName, row.AuthorAvatar),
-                row.Rating,
-                row.Content,
-                row.Status,
-                row.CreatedAt,
-                row.UpdatedAt,
-                images
-            ));
-        }
+        var items = await ReadReviewDtosAsync(conn, rows.AsList());
 
         var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
         return new PagedResult<ReviewDto>(items, totalCount, pageIndex, pageSize, totalPages);
@@ -248,28 +267,35 @@ public class ReviewService : IReviewService
             Offset = (pageIndex - 1) * pageSize
         });
 
-        var items = new List<ReviewDto>();
-        foreach (var row in rows)
-        {
-            var images = (await conn.QueryAsync<ReviewImageDto>(
-                "SELECT Id, ImageUrl, AltText FROM ReviewImages WHERE ReviewId = @ReviewId",
-                new { ReviewId = row.Id })).AsList();
-
-            items.Add(new ReviewDto(
-                row.Id,
-                row.PlaceId,
-                row.PlaceName,
-                new ReviewAuthorDto(row.AuthorId, row.AuthorName, row.AuthorAvatar),
-                row.Rating,
-                row.Content,
-                row.Status,
-                row.CreatedAt,
-                row.UpdatedAt,
-                images
-            ));
-        }
+        var items = await ReadReviewDtosAsync(conn, rows.AsList());
 
         var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
         return new PagedResult<ReviewDto>(items, totalCount, pageIndex, pageSize, totalPages);
+    }
+
+    private static async Task<List<ReviewDto>> ReadReviewDtosAsync(System.Data.IDbConnection conn, List<ReviewRow> rows)
+    {
+        if (rows.Count == 0) return [];
+
+        var images = await conn.QueryAsync<ReviewImageRow>(@"
+            SELECT ReviewId, Id, ImageUrl, AltText
+            FROM ReviewImages WHERE ReviewId = ANY(@ReviewIds)
+            ORDER BY Id;", new { ReviewIds = rows.Select(row => row.Id).ToArray() });
+        var byReview = images.ToLookup(image => image.ReviewId);
+
+        return rows.Select(row => new ReviewDto(
+            row.Id, row.PlaceId, row.PlaceName,
+            new ReviewAuthorDto(row.AuthorId, row.AuthorName, row.AuthorAvatar),
+            row.Rating, row.Content, row.Status, row.CreatedAt, row.UpdatedAt,
+            byReview[row.Id].Select(image => new ReviewImageDto(image.Id, image.ImageUrl, image.AltText)).ToList()
+        ) { PlaceSlug = row.PlaceSlug }).ToList();
+    }
+
+    private sealed class ReviewImageRow
+    {
+        public int ReviewId { get; set; }
+        public int Id { get; set; }
+        public string ImageUrl { get; set; } = string.Empty;
+        public string? AltText { get; set; }
     }
 }

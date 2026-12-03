@@ -61,6 +61,27 @@ CREATE INDEX IF NOT EXISTS idx_places_area ON Places(AreaId);
 CREATE INDEX IF NOT EXISTS idx_places_category ON Places(CategoryId);
 CREATE INDEX IF NOT EXISTS idx_places_status ON Places(Status);
 
+ALTER TABLE Places ADD COLUMN IF NOT EXISTS IsDemo BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE Places ADD COLUMN IF NOT EXISTS SourceUrl TEXT;
+ALTER TABLE Places ADD COLUMN IF NOT EXISTS PhotoSourceUrl TEXT;
+
+CREATE TABLE IF NOT EXISTS ContactMessages (
+    Id SERIAL PRIMARY KEY,
+    Topic VARCHAR(20) NOT NULL CHECK (Topic IN ('suggestion', 'correction', 'feedback')),
+    Name VARCHAR(100),
+    Email VARCHAR(254),
+    PlaceName VARCHAR(200),
+    Message TEXT NOT NULL,
+    CreatedAt TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+ALTER TABLE ContactMessages ADD COLUMN IF NOT EXISTS ReporterId INT REFERENCES Users(Id) ON DELETE CASCADE;
+ALTER TABLE ContactMessages ADD COLUMN IF NOT EXISTS ReviewReason SMALLINT;
+ALTER TABLE ContactMessages ADD COLUMN IF NOT EXISTS ReportDescription TEXT;
+ALTER TABLE ContactMessages ADD COLUMN IF NOT EXISTS ReviewReportStatus SMALLINT NOT NULL DEFAULT 0;
+ALTER TABLE ContactMessages ADD COLUMN IF NOT EXISTS ReviewReportHandledAt TIMESTAMPTZ;
+ALTER TABLE ContactMessages ADD COLUMN IF NOT EXISTS ReviewTarget VARCHAR(40);
+CREATE INDEX IF NOT EXISTS idx_contact_reports_user ON ContactMessages(ReporterId, CreatedAt DESC) WHERE ReporterId IS NOT NULL;
+
 -- 5. BẢNG THỰC ĐƠN TIÊU BIỂU (MENU_ITEMS)
 CREATE TABLE IF NOT EXISTS MenuItems (
     Id SERIAL PRIMARY KEY,
@@ -96,13 +117,42 @@ CREATE TABLE IF NOT EXISTS ReviewImages (
     CreatedAt TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS ReviewReactions (
+    TargetKey VARCHAR(40) NOT NULL,
+    UserId INT NOT NULL REFERENCES Users(Id) ON DELETE CASCADE,
+    ReviewId INT REFERENCES Reviews(Id) ON DELETE CASCADE,
+    AutomaticPlaceId INT REFERENCES Places(Id) ON DELETE CASCADE,
+    Reaction VARCHAR(12) NOT NULL CHECK (Reaction IN ('like', 'love', 'laugh', 'wow', 'sad', 'angry')),
+    CHECK ((ReviewId IS NULL) <> (AutomaticPlaceId IS NULL)),
+    PRIMARY KEY (TargetKey, UserId)
+);
+
+CREATE INDEX IF NOT EXISTS idx_review_reactions_user ON ReviewReactions(UserId);
+CREATE INDEX IF NOT EXISTS idx_review_reactions_review ON ReviewReactions(ReviewId) WHERE ReviewId IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_review_reactions_place ON ReviewReactions(AutomaticPlaceId) WHERE AutomaticPlaceId IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS ReviewReplies (
+    Id SERIAL PRIMARY KEY,
+    TargetKey VARCHAR(40) NOT NULL,
+    UserId INT NOT NULL REFERENCES Users(Id) ON DELETE CASCADE,
+    ReviewId INT REFERENCES Reviews(Id) ON DELETE CASCADE,
+    AutomaticPlaceId INT REFERENCES Places(Id) ON DELETE CASCADE,
+    Content TEXT NOT NULL CHECK (char_length(trim(Content)) BETWEEN 1 AND 1000),
+    CreatedAt TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK ((ReviewId IS NULL) <> (AutomaticPlaceId IS NULL))
+);
+CREATE INDEX IF NOT EXISTS idx_review_replies_target ON ReviewReplies(TargetKey, CreatedAt DESC, Id DESC);
+CREATE INDEX IF NOT EXISTS idx_review_replies_user ON ReviewReplies(UserId);
+CREATE INDEX IF NOT EXISTS idx_review_replies_review ON ReviewReplies(ReviewId) WHERE ReviewId IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_review_replies_place ON ReviewReplies(AutomaticPlaceId) WHERE AutomaticPlaceId IS NOT NULL;
+
 CREATE INDEX IF NOT EXISTS idx_reviewimages_review ON ReviewImages(ReviewId);
 
 -- 8. BẢNG BÁO CÁO VI PHẠM (REPORTS)
 CREATE TABLE IF NOT EXISTS Reports (
     Id SERIAL PRIMARY KEY,
     ReporterId INT NOT NULL REFERENCES Users(Id) ON DELETE RESTRICT,
-    ReviewId INT NOT NULL REFERENCES Reviews(Id) ON DELETE CASCADE,
+    ReviewId INT REFERENCES Reviews(Id) ON DELETE SET NULL,
     Reason SMALLINT NOT NULL DEFAULT 3,  -- 0: Spam, 1: Inappropriate, 2: Misleading, 3: Other
     Description TEXT,
     Status SMALLINT NOT NULL DEFAULT 0,  -- 0: Pending, 1: Resolved, 2: Dismissed
@@ -113,6 +163,20 @@ CREATE TABLE IF NOT EXISTS Reports (
 
 CREATE INDEX IF NOT EXISTS idx_reports_review ON Reports(ReviewId);
 CREATE INDEX IF NOT EXISTS idx_reports_status ON Reports(Status);
+CREATE INDEX IF NOT EXISTS idx_reports_reporter ON Reports(ReporterId, CreatedAt DESC);
+
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conrelid = 'reports'::regclass AND conname = 'reports_reviewid_fkey' AND confdeltype = 'c'
+    ) THEN
+        ALTER TABLE Reports ALTER COLUMN ReviewId DROP NOT NULL;
+        ALTER TABLE Reports DROP CONSTRAINT reports_reviewid_fkey;
+        ALTER TABLE Reports ADD CONSTRAINT reports_reviewid_fkey
+            FOREIGN KEY (ReviewId) REFERENCES Reviews(Id) ON DELETE SET NULL;
+    END IF;
+END $$;
 
 -- 9. BẢNG QUÁN YÊU THÍCH (FAVORITES)
 CREATE TABLE IF NOT EXISTS Favorites (

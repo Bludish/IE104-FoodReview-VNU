@@ -1,4 +1,7 @@
 import { defineConfig } from "@playwright/test";
+const port = Number(process.env.PLAYWRIGHT_DEV_PORT) || 5173;
+const baseURL = `http://127.0.0.1:${port}`;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
@@ -6,7 +9,7 @@ export default defineConfig({
   timeout: 30000,
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:5173",
+    baseURL,
     channel: "msedge",
     headless: true,
     viewport: { width: 1440, height: 1000 },
@@ -14,8 +17,8 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: "npm run dev",
-    url: "http://127.0.0.1:5173",
+    command: `npm run dev -- --port ${port} --strictPort`,
+    url: baseURL,
     reuseExistingServer: true,
     timeout: 30000,
   },

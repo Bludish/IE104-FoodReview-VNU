@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using FoodReview.Api.DTOs;
@@ -17,6 +18,16 @@ public class ReviewsController : ControllerBase
     {
         _reviewService = reviewService;
         _interactionService = interactionService;
+    }
+
+    [HttpGet("community")]
+    public async Task<ActionResult<ApiResponse<PagedResult<ReviewDto>>>> GetCommunity(
+        [FromQuery, Range(1, 1000000)] int page = 1,
+        [FromQuery, Range(1, 30)] int pageSize = 8,
+        [FromQuery] bool withPhotos = false, [FromQuery] bool fiveStars = false)
+    {
+        var result = await _reviewService.GetCommunityReviewsAsync(page, pageSize, withPhotos, fiveStars);
+        return Ok(new ApiResponse<PagedResult<ReviewDto>>(true, "Đã tải đánh giá cộng đồng.", result));
     }
 
     /// <summary>

@@ -10,6 +10,7 @@ internal sealed class ReviewRow
     public int Id { get; set; }
     public int PlaceId { get; set; }
     public string PlaceName { get; set; } = string.Empty;
+    public string? PlaceSlug { get; set; }
     public int AuthorId { get; set; }
     public string AuthorName { get; set; } = string.Empty;
     public string? AuthorAvatar { get; set; }
@@ -26,6 +27,7 @@ internal sealed class PlaceStatusRow
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public PlaceStatus Status { get; set; }
+    public bool IsDemo { get; set; }
 }
 
 internal sealed class ReportRow
@@ -52,6 +54,7 @@ internal sealed class AdminUserRow
     public string DisplayName { get; set; } = string.Empty;
     public string? AvatarUrl { get; set; }
     public string Role { get; set; } = string.Empty;
+    public int Status { get; set; }
     public DateTime CreatedAt { get; set; }
     public int TotalReviews { get; set; }
     public int TotalFavorites { get; set; }

@@ -126,3 +126,29 @@ DuLieu_FoodReview/
 ```
 Backend sẽ có sẵn script đọc trực tiếp thư mục này để đưa vào Database chỉ trong vài giây!
 
+## Rà soát dữ liệu đang dùng trên web
+
+Danh mục nạp vào PostgreSQL nằm trong [catalog.json](../backend/FoodReview.Api/Data/catalog.json). Đợt rà ngày 03/12/2026 tập trung vào 20 hồ sơ quán từ nguồn công khai có sẵn trong danh mục và bổ sung 5 hồ sơ mới. Hai quán mẫu được tạo riêng trong `DbInitializer.cs`.
+
+| Quán thêm | Thông tin từ nguồn |
+| --- | --- |
+| Cơm Gà Thành Tài | Đường A2, hai món cơm và khoảng giá đăng trên [Foody](https://www.foody.vn/ho-chi-minh/com-ga-thanh-tai). Tọa độ lấy từ [OpenStreetMap](https://www.openstreetmap.org/node/4838067252), cách Nhà Văn hóa Sinh viên khoảng 80 m trong bản trích xuất. |
+| Mai An 1983 | Số 71 Đường Ống Nước Thô. Khung giờ 07:00–23:00 lấy theo bài tháng 7 có ghi địa chỉ chi nhánh. Bài khai trương tháng 5 ghi giờ mở cửa sớm hơn. [Bài đăng của quán được lưu trên FindGlocal](https://www.findglocal.com/VN/Di-An/444147952119183/Ti%E1%BB%87m-C%C3%A0-Ph%C3%AA-Mai-An-1983) · [Trang Facebook của quán](https://www.facebook.com/tiemcapheMaian/) |
+| Lẩu Bò Hà Lan | 151 Tô Vĩnh Diện. Giờ và giá là thông tin trên nền tảng giao món. [ShopeeFood](https://shopeefood.vn/binh-duong/lau-bo-ha-lan-to-vinh-dien) |
+| Lẩu Chay Hoa Sen | 22/15 Tô Vĩnh Diện và khoảng giá giao món. [ShopeeFood](https://shopeefood.vn/binh-duong/lau-chay-hoa-sen-to-vinh-dien) |
+| Mộc Lan Quán ở Chợ Nhân Văn | Bài ghi nhận có ảnh, giờ và tên món của chi nhánh 2. Cần kiểm tra lại tình trạng hoạt động vì nguồn đã cũ. [Gần Làng](https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/) |
+
+Đã bổ sung địa chỉ cụ thể hơn cho Hằng Thiện, Hữu Duyên và Căn tin Đại học Quốc tế. Giờ 07:00–17:00 và khoảng giá của căn tin lấy từ hồ sơ Foody. Giờ Hằng Thiện để trống vì nguồn tổng hợp nêu nhiều chi nhánh. Giờ Hữu Duyên cần xác nhận với chi nhánh vì các nguồn công bố khác nhau. [Hằng Thiện — Trung tâm Xúc tiến Du lịch Bình Dương](https://dulichbinhduong.org.vn/du-lich/quan-lau-chay-hang-thien-quan-an-chay-noi-tieng-o-d-an/ct) · [Hữu Duyên — Review Ẩm Thực](https://reviewamthuc.net/lau-chay-huu-duyen.html) · [Căn tin Đại học Quốc tế — Foody](https://www.foody.vn/ho-chi-minh/can-tin-truong-dai-hoc-quoc-te)
+
+| Trường cần kiểm tra | Còn thiếu trong 25 hồ sơ quán |
+| --- | ---: |
+| Tọa độ gắn được với đúng quán | 22 |
+| Giờ mở cửa | 4 |
+| Khoảng giá | 15 |
+| Ảnh bìa | 0 |
+| Đường dẫn tới trang có ảnh về quán | 13 |
+
+Bốn quán còn trống giờ gồm Bún Chả Hà Nội, Hằng Thiện Vành Đai, Cơm Gà Thành Tài và Lẩu Chay Hoa Sen. Một số địa chỉ vẫn dùng mốc gần trường hoặc chợ. Quán chưa có tọa độ sẽ mở tìm kiếm Google Maps theo tên và địa chỉ. Khoảng cách 2 km chỉ tính được cho các hồ sơ có tọa độ.
+
+`coverImageUrl` trỏ đến ảnh bìa trong dự án, còn `photoSourceUrl` mở trang công khai có ảnh về quán. Ba ảnh món bún đậu, bún chả và bánh mì chảo lấy từ Wikimedia Commons và có ghi tác giả, giấy phép trong [Nguồn ảnh](../frontend/public/images/restaurant-illustrations/credits.html). Ảnh Facebook, Foody, ShopeeFood và ảnh bài báo được xem qua đường dẫn nguồn.
+

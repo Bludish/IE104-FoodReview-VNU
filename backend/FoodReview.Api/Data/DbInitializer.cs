@@ -163,5 +163,7 @@ public static class DbInitializer
                 Content = "Nước dùng rất thơm, nêm nếm đậm đà. Ăn xong no căng bụng giá chỉ 35k quá hợp túi tiền sinh viên."
             });
         }
+
+        await PlaceCatalogSeeder.SeedAsync(conn, env.ContentRootPath);
     }
 }

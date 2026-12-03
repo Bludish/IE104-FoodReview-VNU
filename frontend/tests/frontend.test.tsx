@@ -3,24 +3,27 @@ import {
   act,
   cleanup,
   fireEvent,
+  within,
   render,
   renderHook,
   screen,
   waitFor,
 } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import { readFilters, placeQuery } from "../src/hooks/usePlaceFilters";
-import { pageWindow, Pagination } from "../src/components/common/Pagination";
-import { useResource } from "../src/hooks/useResource";
-import { ApiError, request, setAccessToken } from "../src/services/http";
-import { api } from "../src/services/api";
-import { validateImage, safeReturnTo } from "../src/utils/format";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { readFilters, placeQuery } from "../src/features/places/usePlaceFilters";
+import { pageWindow, Pagination } from "../src/shared/ui/Pagination";
+import { useResource } from "../src/shared/hooks/useResource";
+import { ApiError, request, setAccessToken } from "../src/shared/api/http";
+import { reviewsApi } from "../src/features/reviews/reviewsApi";
+import { uploadApi } from "../src/shared/api/uploadApi";
+import { validateImage, safeReturnTo } from "../src/shared/format";
 import { ExplorePage } from "../src/pages/ExplorePage";
-import { ToastProvider } from "../src/contexts/ToastContext";
-import { AuthProvider } from "../src/contexts/AuthContext";
-import { FavoritesProvider } from "../src/contexts/FavoritesContext";
-import { Modal } from "../src/components/common/Modal";
-import type { Place } from "../src/types/api";
+import { PlaceDetailPage } from "../src/pages/PlaceDetailPage";
+import { ToastProvider } from "../src/shared/ui/ToastContext";
+import { AuthProvider } from "../src/features/account/AuthContext";
+import { FavoritesProvider } from "../src/features/account/FavoritesContext";
+import { Modal } from "../src/shared/ui/Modal";
+import type { Place } from "../src/features/places/placeTypes";
 
 const response = (data: unknown, status = 200) =>
   new Response(
@@ -90,7 +93,7 @@ describe("Backend contract", () => {
   it("uses the actual review route and sends integer rating with image URLs", async () => {
     const fetcher = vi.fn().mockResolvedValue(response({ id: 3 }));
     vi.stubGlobal("fetch", fetcher);
-    await api.createReview(8, {
+    await reviewsApi.createReview(8, {
       rating: 4,
       content: "Ngon",
       imageUrls: ["/uploads/test.webp"],
@@ -107,7 +110,7 @@ describe("Backend contract", () => {
       .fn()
       .mockResolvedValue(response({ url: "/uploads/a.jpg" }));
     vi.stubGlobal("fetch", fetcher);
-    await api.upload(new File(["photo"], "a.jpg", { type: "image/jpeg" }));
+    await uploadApi.upload(new File(["photo"], "a.jpg", { type: "image/jpeg" }));
     const init = fetcher.mock.calls[0][1];
     expect(init.body.get("file").name).toBe("a.jpg");
     expect(init.headers.has("Content-Type")).toBe(false);
@@ -269,6 +272,44 @@ describe("Explore integration with test-only API fixtures", () => {
     expect(
       screen.getByText("Trang 1 / 1 · Hiển thị 1 / 1 quán"),
     ).not.toBeNull();
+  });
+  it("gives illustrative places the standard card layout with an illustrative price", async () => {
+    const cover = "/images/catalog-food/com-tam-bep-soi.jpg";
+    mount("", [{ ...place, isDemo: true, coverImageUrl: cover, reviewCount: 0 }], 1);
+    const heading = await screen.findByRole("heading", { name: place.name });
+    const card = heading.closest("article");
+    if (!card) throw new Error("Demo restaurant card is missing.");
+    expect(within(card).queryByText("Quán demo", { exact: true })).toBeNull();
+    expect(within(card).getByText("Chưa có đánh giá")).not.toBeNull();
+    expect(card.querySelector("img")?.getAttribute("src")).toBe(cover);
+    expect(within(card).queryByText("Ảnh minh họa", { exact: true })).toBeNull();
+    expect(screen.getByText("Giá minh họa")).not.toBeNull();
+  });
+  it("shows a demo menu and automatic cards without requesting community reviews or directions", async () => {
+    const fetcher = vi.fn(async (path: string) => {
+      if (path.includes("/review-reactions/")) return response({ mine: null, counts: {} });
+      return response({
+        ...place,
+        isDemo: true,
+        menuItems: [{ id: 1, name: "Cơm sườn", price: 32000 }],
+        recentReviews: [],
+      });
+    });
+    vi.stubGlobal("fetch", fetcher);
+    render(
+      <MemoryRouter initialEntries={[`/quan/${place.slug}`]}>
+        <ToastProvider><AuthProvider><FavoritesProvider>
+          <Routes><Route path="/quan/:slug" element={<PlaceDetailPage />} /></Routes>
+        </FavoritesProvider></AuthProvider></ToastProvider>
+      </MemoryRouter>,
+    );
+    await screen.findByRole("heading", { name: "Thực đơn minh họa" });
+    expect(screen.getByText(/Thông tin địa điểm và thực đơn.*minh họa/)).not.toBeNull();
+    expect(screen.getByText("Cơm sườn")).not.toBeNull();
+    expect(screen.queryByRole("link", { name: /Google Maps/ })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Đánh giá từ cộng đồng" })).toBeNull();
+    expect(screen.getAllByText("Đánh giá tự động · Hư cấu").length).toBeGreaterThanOrEqual(2);
+    expect(fetcher.mock.calls.some(([path]) => path.includes("/reviews/place/"))).toBe(false);
   });
   it("shows a real empty state and no stale next-page button", async () => {
     mount("nothing", [], 0);

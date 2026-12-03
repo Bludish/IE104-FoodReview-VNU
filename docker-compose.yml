@@ -1,14 +1,13 @@
 services:
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: ${POSTGRES_CONTAINER_NAME:-foodreview-postgres}
     restart: unless-stopped
     environment:
       POSTGRES_DB: foodreview
       POSTGRES_USER: foodreview_user
       POSTGRES_PASSWORD: foodreview_password
     ports:
-      - "${POSTGRES_HOST_PORT:-5432}:5432"
+      - "${POSTGRES_HOST_PORT:-127.0.0.1:55477}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./docs/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
@@ -20,13 +19,12 @@ services:
 
   api:
     image: foodreview-api
-    container_name: ${API_CONTAINER_NAME:-foodreview-api}
     build:
       context: .
       dockerfile: backend/FoodReview.Api/Dockerfile
     restart: unless-stopped
     ports:
-      - "${API_HOST_PORT:-5000}:8080"
+      - "${API_HOST_PORT:-127.0.0.1:5057}:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:8080

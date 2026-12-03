@@ -1,8 +1,8 @@
 import { lazy, Suspense } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { MainLayout } from "../layouts/MainLayout";
+import { MainLayout } from "./MainLayout";
 import { ExplorePage } from "../pages/ExplorePage";
-import { EmptyState } from "../components/common/States";
+import { EmptyState } from "../shared/ui/States";
 const Detail = lazy(() =>
   import("../pages/PlaceDetailPage").then((m) => ({
     default: m.PlaceDetailPage,
@@ -22,6 +22,9 @@ const Contact = lazy(() =>
 );
 const Info = lazy(() =>
   import("../pages/InfoPage").then((m) => ({ default: m.InfoPage })),
+);
+const Admin = lazy(() =>
+  import("../pages/AdminPage").then((m) => ({ default: m.AdminPage })),
 );
 export function App() {
   return (
@@ -58,6 +61,7 @@ export function App() {
             element={<Account tab="reports" />}
           />
           <Route path="/thong-tin" element={<Info />} />
+          <Route path="/quan-tri" element={<Admin />} />
           <Route
             path="*"
             element={

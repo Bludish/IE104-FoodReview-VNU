@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
-import { api } from "../services/api";
-import { useResource } from "../hooks/useResource";
-import { budgets, sortOptions, placeQuery, usePlaceFilters } from "../hooks/usePlaceFilters";
-import { Hero } from "../components/places/Hero";
-import { SearchBar } from "../components/places/SearchBar";
-import { FilterPanel } from "../components/places/FilterPanel";
-import { RestaurantCard } from "../components/places/RestaurantCard";
-import { Pagination } from "../components/common/Pagination";
+import { placesApi } from "../features/places/placesApi";
+import { useResource } from "../shared/hooks/useResource";
+import { budgets, sortOptions, placeQuery, usePlaceFilters } from "../features/places/usePlaceFilters";
+import { Hero } from "../features/places/Hero";
+import { SearchBar } from "../features/places/SearchBar";
+import { FilterPanel } from "../features/places/FilterPanel";
+import { RestaurantCard } from "../features/places/RestaurantCard";
+import { Pagination } from "../shared/ui/Pagination";
 import {
   EmptyState,
   ErrorState,
   LoadingCards,
-} from "../components/common/States";
-import { Icon } from "../components/common/Icon";
-import { Select } from "../components/common/Select";
-import { FeaturedReviews } from "../components/reviews/FeaturedReviews";
+} from "../shared/ui/States";
+import { Icon } from "../shared/ui/Icon";
+import { Select } from "../shared/ui/Select";
+import { FeaturedReviews } from "../features/reviews/FeaturedReviews";
 
 export function ExplorePage({ mapMode = false }: { mapMode?: boolean }) {
   const { filters, key, update, clear } = usePlaceFilters();
@@ -22,15 +22,15 @@ export function ExplorePage({ mapMode = false }: { mapMode?: boolean }) {
   const lookup = useResource(
     useCallback(async (signal: AbortSignal) => {
       const [areas, categories] = await Promise.all([
-        api.areas(signal),
-        api.categories(signal),
+        placesApi.areas(signal),
+        placesApi.categories(signal),
       ]);
       return { areas, categories };
     }, []),
   );
   const places = useResource(
     useCallback(
-      (signal: AbortSignal) => api.places(placeQuery(filters), signal),
+      (signal: AbortSignal) => placesApi.places(placeQuery(filters), signal),
       [key],
     ),
   );
@@ -67,11 +67,19 @@ export function ExplorePage({ mapMode = false }: { mapMode?: boolean }) {
       {!mapMode ? (
         <Hero />
       ) : (
-        <section className="container page-heading">
-          <span className="eyebrow">Đi một chút, ngon một chút</span>
-          <h1>Khám phá <span className="places-title-accent">địa điểm</span></h1>
-          <p>Từ KTX Khu A, Khu B đến những góc ăn quen quanh các trường.</p>
-        </section>
+        <div className="container places-banner">
+          <header className="participation-hero participation-hero-places">
+            <div className="participation-hero-copy">
+              <h1>Khám phá <span className="places-title-accent">địa điểm</span></h1>
+              <p>Tìm quán quanh KTX Khu A, Khu B và các trường trong Làng Đại học.</p>
+            </div>
+            <figure className="participation-hero-image">
+              <img src="/images/participation/places.jpg"
+                alt="Sinh viên chibi mở bản đồ tìm các quán ăn quanh trường"
+                width="1536" height="1024" />
+            </figure>
+          </header>
+        </div>
       )}
       <div
         className={`container search-section ${mapMode ? "search-on-page" : ""}`}

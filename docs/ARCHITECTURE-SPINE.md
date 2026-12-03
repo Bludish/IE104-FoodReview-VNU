@@ -210,6 +210,6 @@ Hệ thống được đóng gói thành 2 container độc lập thông qua Doc
 2. **`foodreview-api` (.NET 9 Web API):**
    - Đóng gói theo mô hình Multi-stage Dockerfile (build với .NET 9 SDK, chạy trên runtime `aspnet:9.0` tối ưu hóa kích thước).
    - Phụ thuộc trạng thái khỏe mạnh của PostgreSQL (`depends_on: postgres: condition: service_healthy`).
-   - Cổng phục vụ: `5000:8080`, mount volume lưu trữ hình ảnh tải lên tại `api_uploads:/app/wwwroot/uploads`.
+   - Cổng phục vụ cục bộ: `127.0.0.1:5057:8080`, mount volume lưu trữ hình ảnh tải lên tại `api_uploads:/app/wwwroot/uploads`.
 
 

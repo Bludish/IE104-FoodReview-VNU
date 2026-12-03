@@ -20,17 +20,17 @@ public class AdminService : IAdminService
 
         var sql = @"
             SELECT 
-                rep.Id, rep.ReviewId, r.Content AS ReviewContent,
-                r.UserId AS ReviewAuthorId, uAuthor.DisplayName AS ReviewAuthorName,
+                rep.Id, COALESCE(rep.ReviewId, 0) AS ReviewId, COALESCE(r.Content, '') AS ReviewContent,
+                COALESCE(r.UserId, 0) AS ReviewAuthorId, COALESCE(uAuthor.DisplayName, '') AS ReviewAuthorName,
                 rep.ReporterId, uReporter.DisplayName AS ReporterName,
                 rep.Reason, rep.Description, rep.Status, rep.CreatedAt, rep.HandledAt,
                 uAdmin.DisplayName AS HandledByName
             FROM Reports rep
-            JOIN Reviews r ON rep.ReviewId = r.Id
-            JOIN Users uAuthor ON r.UserId = uAuthor.Id
+            LEFT JOIN Reviews r ON rep.ReviewId = r.Id
+            LEFT JOIN Users uAuthor ON r.UserId = uAuthor.Id
             JOIN Users uReporter ON rep.ReporterId = uReporter.Id
             LEFT JOIN Users uAdmin ON rep.HandledBy = uAdmin.Id
-            WHERE (@Status IS NULL OR rep.Status = @Status)
+            WHERE (CAST(@Status AS integer) IS NULL OR rep.Status = @Status)
             ORDER BY rep.CreatedAt DESC";
 
         var rows = await conn.QueryAsync<ReportRow>(sql, new { Status = status.HasValue ? (int)status.Value : (int?)null });
@@ -61,20 +61,21 @@ public class AdminService : IAdminService
     public async Task<bool> ResolveReportAsync(int reportId, int adminId, ResolveReportRequest request)
     {
         using var conn = _dbFactory.CreateConnection();
+        using var transaction = conn.BeginTransaction();
 
         var updateSql = @"
             UPDATE Reports
             SET Status = @Status,
                 HandledBy = @AdminId,
                 HandledAt = CURRENT_TIMESTAMP
-            WHERE Id = @Id";
+            WHERE Id = @Id AND Status = 0";
 
         var rows = await conn.ExecuteAsync(updateSql, new
         {
             Id = reportId,
             Status = (int)request.Status,
             AdminId = adminId
-        });
+        }, transaction);
 
         if (rows == 0) return false;
 
@@ -84,13 +85,14 @@ public class AdminService : IAdminService
                 UPDATE Reviews 
                 SET Status = 2, UpdatedAt = CURRENT_TIMESTAMP 
                 WHERE Id = (SELECT ReviewId FROM Reports WHERE Id = @Id)",
-                new { Id = reportId });
+                new { Id = reportId }, transaction);
         }
 
+        transaction.Commit();
         return true;
     }
 
-    public async Task<List<UserProfileDto>> GetAllUsersAsync()
+    public async Task<List<AdminUserDto>> GetAllUsersAsync()
     {
         using var conn = _dbFactory.CreateConnection();
 
@@ -98,18 +100,18 @@ public class AdminService : IAdminService
             SELECT 
                 u.Id, u.Email, u.DisplayName, u.AvatarUrl,
                 CASE WHEN u.Role = 1 THEN 'Admin' ELSE 'User' END AS Role,
-                u.CreatedAt,
+                u.CreatedAt, u.Status,
                 (SELECT COUNT(1) FROM Reviews r WHERE r.UserId = u.Id) AS TotalReviews,
                 (SELECT COUNT(1) FROM Favorites f WHERE f.UserId = u.Id) AS TotalFavorites
             FROM Users u
             ORDER BY u.CreatedAt DESC";
 
         var rows = await conn.QueryAsync<AdminUserRow>(sql);
-        var list = new List<UserProfileDto>();
+        var list = new List<AdminUserDto>();
 
         foreach (var u in rows)
         {
-            list.Add(new UserProfileDto(
+            list.Add(new AdminUserDto(
                 u.Id,
                 u.Email,
                 u.DisplayName,
@@ -117,7 +119,8 @@ public class AdminService : IAdminService
                 u.Role,
                 u.CreatedAt,
                 u.TotalReviews,
-                u.TotalFavorites
+                u.TotalFavorites,
+                u.Status
             ));
         }
 
@@ -128,12 +131,9 @@ public class AdminService : IAdminService
     {
         using var conn = _dbFactory.CreateConnection();
 
-        var currentStatus = await conn.ExecuteScalarAsync<int?>("SELECT Status FROM Users WHERE Id = @Id", new { Id = userId });
-        if (!currentStatus.HasValue) return false;
-
-        var newStatus = currentStatus.Value == 0 ? 1 : 0;
-        await conn.ExecuteAsync("UPDATE Users SET Status = @Status WHERE Id = @Id", new { Id = userId, Status = newStatus });
-        return true;
+        return await conn.ExecuteAsync(
+            "UPDATE Users SET Status = CASE WHEN Status = 0 THEN 1 ELSE 0 END WHERE Id = @Id AND Role = 0",
+            new { Id = userId }) > 0;
     }
 
     public async Task<List<PlaceSummaryDto>> GetAllPlacesForAdminAsync()
@@ -148,7 +148,7 @@ public class AdminService : IAdminService
                 p.PriceMin, p.PriceMax, p.OpeningHours, p.CoverImageUrl,
                 COALESCE(ROUND(AVG(CASE WHEN r.Status = 1 THEN r.Rating END), 1), 0.0)::DOUBLE PRECISION AS AverageRating,
                 COUNT(CASE WHEN r.Status = 1 THEN 1 END) AS ReviewCount,
-                p.Status
+                p.Status, p.IsDemo
             FROM Places p
             JOIN Areas a ON p.AreaId = a.Id
             JOIN Categories c ON p.CategoryId = c.Id
@@ -169,5 +169,62 @@ public class AdminService : IAdminService
             new { Id = reviewId, Status = (int)newStatus });
 
         return rows > 0;
+    }
+
+    public async Task<bool> SetUserStatusAsync(int id, int status)
+    {
+        using var conn = _dbFactory.CreateConnection();
+        var count = await conn.ExecuteAsync(
+            "UPDATE Users SET Status = @Status WHERE Id = @Id AND Role = 0", new { Id = id, Status = status });
+        return count > 0;
+    }
+
+    public async Task<List<AdminAutomaticReportDto>> GetAutomaticReportsAsync()
+    {
+        using var conn = _dbFactory.CreateConnection();
+        var reports = (await conn.QueryAsync<AdminAutomaticReportDto>("""
+            SELECT m.Id, m.ReviewTarget AS Target, m.PlaceName, u.DisplayName AS ReporterName,
+                m.ReviewReason::int AS Reason, m.ReportDescription AS Description,
+                m.ReviewReportStatus::int AS Status, m.CreatedAt, m.ReviewReportHandledAt AS HandledAt
+            FROM ContactMessages m JOIN Users u ON m.ReporterId = u.Id
+            WHERE m.ReviewReason IS NOT NULL ORDER BY m.CreatedAt DESC, m.Id DESC
+            """)).AsList();
+        return reports;
+    }
+
+    public async Task<bool> ResolveAutomaticReportAsync(int id, int status)
+    {
+        using var conn = _dbFactory.CreateConnection();
+        var count = await conn.ExecuteAsync("""
+            UPDATE ContactMessages
+            SET ReviewReportStatus = @Status, ReviewReportHandledAt = CURRENT_TIMESTAMP
+            WHERE Id = @Id AND ReporterId IS NOT NULL AND ReviewReason IS NOT NULL AND ReviewReportStatus = 0
+            """, new { Id = id, Status = status });
+        return count > 0;
+    }
+
+    public async Task<PagedResult<AdminReviewDto>> GetReviewsAsync(int page)
+    {
+        const int pageSize = 12;
+        using var conn = _dbFactory.CreateConnection();
+        using var result = await conn.QueryMultipleAsync("""
+            SELECT COUNT(*)::int FROM Reviews;
+            SELECT r.Id, p.Name AS PlaceName, u.DisplayName AS AuthorName, r.Content,
+                r.Rating::int AS Rating, r.Status::int AS Status, r.CreatedAt
+            FROM Reviews r JOIN Places p ON r.PlaceId = p.Id JOIN Users u ON r.UserId = u.Id
+            ORDER BY r.CreatedAt DESC, r.Id DESC LIMIT @PageSize OFFSET @Offset;
+            """, new { PageSize = pageSize, Offset = (page - 1) * pageSize });
+        var total = await result.ReadSingleAsync<int>();
+        var items = (await result.ReadAsync<AdminReviewDto>()).AsList();
+        return new(items, total, page, pageSize, (total + pageSize - 1) / pageSize);
+    }
+
+    public async Task<bool> SetPlaceStatusAsync(int id, int status)
+    {
+        using var conn = _dbFactory.CreateConnection();
+        var count = await conn.ExecuteAsync(
+            "UPDATE Places SET Status = @Status, UpdatedAt = CURRENT_TIMESTAMP WHERE Id = @Id",
+            new { Id = id, Status = status });
+        return count > 0;
     }
 }

@@ -12,7 +12,7 @@ npm.cmd run dev
 
 Mở địa chỉ Vite in trong terminal, mặc định `http://127.0.0.1:5173`.
 
-Sao chép `.env.example` thành `.env.local` khi cần đổi kết nối. Mặc định Frontend gọi `/api` qua Vite proxy đến `http://localhost:5114`, đúng launch profile Backend hiện có. Nếu Backend đã chạy bằng Docker tại cổng 5000, đặt `API_PROXY_TARGET=http://localhost:5000` rồi khởi động lại Vite. Tài liệu này không yêu cầu chạy Backend hoặc tạo/seed database tự động.
+Vite mặc định chuyển `/api` đến Docker tại `http://127.0.0.1:5057`. Khi chạy backend bằng `dotnet run`, đặt `API_PROXY_TARGET=http://127.0.0.1:5114` trong `.env.local` rồi khởi động lại Vite. Xem [hướng dẫn chạy toàn dự án](../README.md#chạy-dự-án).
 
 Frontend hiển thị lỗi kết nối cùng nút thử lại khi API chưa sẵn sàng; không chuyển sang dữ liệu quán giả. Ảnh trong hero chỉ là ảnh minh họa ẩm thực đã được dùng trong bản Stitch, không phải thông tin của một quán cụ thể.
 
@@ -33,7 +33,7 @@ Không dùng Three.js/GSAP hoặc thư viện animation. Hook `useTilt` giới h
 
 ## Hợp đồng API
 
-Lớp service nằm ở `src/services`, DTO nằm ở `src/types/api.ts`. Không dùng endpoint trong tài liệu kiến trúc nếu khác controller thực tế.
+Mỗi nhóm trong `src/features/` chứa API client và kiểu dữ liệu riêng. `src/shared/api/http.ts` xử lý yêu cầu HTTP, token và lỗi dùng chung. Hãy đối chiếu endpoint với controller thực tế.
 
 | Nhóm | API |
 |---|---|
@@ -59,10 +59,8 @@ Danh sách quán sử dụng `Search`, `AreaId`, `CategoryId`, `MinPrice`, `MaxP
 
 Giữ màn hình và thể hiện trạng thái chưa khả dụng, không hiển thị số liệu giả hay báo đã gửi thành công:
 
-- Feed cộng đồng toàn hệ thống và khối review mới nhất toàn website.
 - Lượt hữu ích, bình luận dưới review, xác minh sinh viên.
 - Lịch sử báo cáo của người dùng.
-- Liên hệ/đề xuất quán; email/văn phòng hỗ trợ và chính sách chính thức chưa được xác minh.
 - Bản đồ khám phá nhiều ghim: trang khám phá hiện chưa có bản đồ tương tác; trang chi tiết có link chỉ đường, còn bản đồ nhúng tùy chọn theo API key.
 
 Các vấn đề Backend đã phát hiện và chỉ báo cáo:

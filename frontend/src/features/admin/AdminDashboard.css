@@ -1,0 +1,18 @@
+.admin-page { max-width: 985px; }
+.admin-heading, .admin-list-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-heading h1 { margin: 0; }
+.admin-page .admin-tabs { position: static; display: flex; flex-direction: row; flex-wrap: wrap; margin-bottom: 24px; }
+.admin-tabs a { min-height: 44px; border: 1px solid var(--line); }
+.admin-content { display: grid; gap: 14px; }
+.admin-list-heading label { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.admin-empty { padding: 18px; border: 1px dashed var(--line); border-radius: 12px; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.admin-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.admin-rows > li {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 15px; padding: 12px 16px;
+  border: 1px solid var(--line); border-radius: 12px; background: white; font-size: 13px;
+}
+.admin-rows > li > div { min-width: 0; flex: 1 1 220px; overflow-wrap: anywhere; }
+.admin-rows p { color: var(--muted); font-size: 11px; margin-top: 3px; }
+.admin-rows .status-badge { margin: 0; }
+#contact-inbox-title { scroll-margin-top: 120px; }

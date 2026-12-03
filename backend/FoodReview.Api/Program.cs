@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text;
 using System.Threading.RateLimiting;
+using Dapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
@@ -18,6 +19,8 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICategoryAreaService, CategoryAreaService>();
 builder.Services.AddScoped<IPlaceService, PlaceService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<ReviewReplyService>();
+builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<IInteractionService, InteractionService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
@@ -37,6 +40,25 @@ builder.Services.AddAuthentication(options =>
 {
     options.RequireHttpsMetadata = false;
     options.SaveToken = true;
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            if (!int.TryParse(context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            {
+                context.Fail("Phiên đăng nhập không hợp lệ.");
+                return;
+            }
+            using var conn = context.HttpContext.RequestServices
+                .GetRequiredService<IDbConnectionFactory>().CreateConnection();
+            var role = await conn.ExecuteScalarAsync<string?>("""
+                SELECT CASE WHEN Role = 1 THEN 'Admin' ELSE 'User' END
+                FROM Users WHERE Id = @Id AND Status = 0
+                """, new { Id = userId });
+            if (role == null || role != context.Principal?.FindFirstValue(ClaimTypes.Role))
+                context.Fail("Tài khoản đã bị khóa hoặc quyền truy cập đã thay đổi.");
+        }
+    };
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuerSigningKey = true,

@@ -41,7 +41,7 @@ public class RagService : IRagService
             FROM Places p
             JOIN Areas a ON p.AreaId = a.Id
             JOIN Categories c ON p.CategoryId = c.Id
-            WHERE p.Id = @Id", new { Id = placeId });
+            WHERE p.Id = @Id AND NOT p.IsDemo", new { Id = placeId });
 
         if (place is null || place.Status != 1)
         {
@@ -77,7 +77,7 @@ public class RagService : IRagService
             SELECT r.Id, r.PlaceId, r.Rating, r.Content, r.Status, p.Name AS PlaceName
             FROM Reviews r
             JOIN Places p ON r.PlaceId = p.Id
-            WHERE r.Id = @Id", new { Id = reviewId });
+            WHERE r.Id = @Id AND NOT p.IsDemo", new { Id = reviewId });
 
         if (review is null || review.Status != 1)
         {
@@ -122,7 +122,7 @@ public class RagService : IRagService
             SELECT p.Id
             FROM Places p
             LEFT JOIN PlaceEmbeddings pe ON p.Id = pe.PlaceId
-            WHERE p.Status = 1 AND (pe.PlaceId IS NULL OR p.UpdatedAt > pe.UpdatedAt OR pe.Model IS DISTINCT FROM @Model)",
+            WHERE p.Status = 1 AND NOT p.IsDemo AND (pe.PlaceId IS NULL OR p.UpdatedAt > pe.UpdatedAt OR pe.Model IS DISTINCT FROM @Model)",
             new { Model = _gemini.EmbeddingModel })).AsList();
 
         var pendingReviewIds = (await conn.QueryAsync<int>(@"
@@ -130,7 +130,7 @@ public class RagService : IRagService
             FROM Reviews r
             JOIN Places p ON r.PlaceId = p.Id
             LEFT JOIN ReviewEmbeddings re ON r.Id = re.ReviewId
-            WHERE r.Status = 1 AND p.Status = 1 AND (re.ReviewId IS NULL OR r.UpdatedAt > re.UpdatedAt OR re.Model IS DISTINCT FROM @Model)",
+            WHERE r.Status = 1 AND p.Status = 1 AND NOT p.IsDemo AND (re.ReviewId IS NULL OR r.UpdatedAt > re.UpdatedAt OR re.Model IS DISTINCT FROM @Model)",
             new { Model = _gemini.EmbeddingModel })).AsList();
 
         int placesSynced = 0, reviewsSynced = 0, failed = 0;
@@ -204,7 +204,7 @@ public class RagService : IRagService
                 JOIN Categories c ON p.CategoryId = c.Id
                 LEFT JOIN PlaceEmbeddings pe ON pe.PlaceId = p.Id
                 LEFT JOIN Reviews r ON r.PlaceId = p.Id
-                WHERE p.Status = 1 AND agg.BestScore >= @MinSimilarity
+                WHERE p.Status = 1 AND NOT p.IsDemo AND agg.BestScore >= @MinSimilarity
                 GROUP BY p.Id, a.Name, c.Name, pe.ContentText, agg.BestScore
                 ORDER BY agg.BestScore DESC
                 LIMIT @TopK";
@@ -231,7 +231,7 @@ public class RagService : IRagService
                 JOIN Areas a ON p.AreaId = a.Id
                 JOIN Categories c ON p.CategoryId = c.Id
                 LEFT JOIN Reviews r ON r.PlaceId = p.Id
-                WHERE p.Status = 1 AND (
+                WHERE p.Status = 1 AND NOT p.IsDemo AND (
                     p.Name ILIKE @Keyword OR p.Description ILIKE @Keyword OR p.Address ILIKE @Keyword
                     OR EXISTS (SELECT 1 FROM MenuItems m WHERE m.PlaceId = p.Id AND m.Name ILIKE @Keyword)
                 )

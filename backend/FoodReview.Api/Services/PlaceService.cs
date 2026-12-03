@@ -57,7 +57,7 @@ public class PlaceService : IPlaceService
 
         if (filter.MaxPrice.HasValue)
         {
-            whereClauses.Add("p.PriceMin <= @MaxPrice");
+            whereClauses.Add("p.PriceMin <= @MaxPrice AND (p.SourceUrl IS NULL OR p.PriceMax > 0)");
             parameters.Add("MaxPrice", filter.MaxPrice.Value);
         }
 
@@ -112,7 +112,7 @@ public class PlaceService : IPlaceService
                 {distanceSelectSql},
                 COALESCE(ROUND(AVG(CASE WHEN r.Status = 1 THEN r.Rating END), 1), 0.0)::DOUBLE PRECISION AS AverageRating,
                 COUNT(CASE WHEN r.Status = 1 THEN 1 END) AS ReviewCount,
-                p.Status
+                p.Status, p.IsDemo, p.SourceUrl
             FROM Places p
             JOIN Areas a ON p.AreaId = a.Id
             JOIN Categories c ON p.CategoryId = c.Id
@@ -120,7 +120,7 @@ public class PlaceService : IPlaceService
             WHERE {whereSql}
             GROUP BY p.Id, a.Name, c.Name
             {havingSql}
-            ORDER BY {orderBySql}
+            ORDER BY p.IsDemo ASC, {orderBySql}, p.Id ASC
             LIMIT @PageSize OFFSET @Offset";
 
         if (filter.MinRating.HasValue)
@@ -133,7 +133,8 @@ public class PlaceService : IPlaceService
         var items = (await conn.QueryAsync<PlaceSummaryDto>(querySql, parameters)).AsList();
         foreach (var item in items)
         {
-            item.GoogleMapsUrl = GeoHelper.BuildGoogleMapsUrl(item.Latitude, item.Longitude, item.Name);
+            if (!item.IsDemo)
+                item.GoogleMapsUrl = GeoHelper.BuildGoogleMapsUrl(item.Latitude, item.Longitude, item.Name);
         }
 
         var totalPages = (int)Math.Ceiling(totalCount / (double)filter.PageSize);
@@ -153,7 +154,7 @@ public class PlaceService : IPlaceService
                 p.PriceMin, p.PriceMax, p.OpeningHours, p.Latitude, p.Longitude, p.CoverImageUrl,
                 COALESCE(ROUND(AVG(CASE WHEN r.Status = 1 THEN r.Rating END), 1), 0.0)::DOUBLE PRECISION AS AverageRating,
                 COUNT(CASE WHEN r.Status = 1 THEN 1 END) AS ReviewCount,
-                p.Status, p.CreatedAt, p.UpdatedAt
+                p.Status, p.CreatedAt, p.UpdatedAt, p.IsDemo, p.SourceUrl, p.PhotoSourceUrl
             FROM Places p
             JOIN Areas a ON p.AreaId = a.Id
             JOIN Categories c ON p.CategoryId = c.Id
@@ -177,7 +178,8 @@ public class PlaceService : IPlaceService
         }
 
         place.DistanceKm = GeoHelper.CalculateDistanceKm(userLat, userLng, place.Latitude, place.Longitude);
-        place.GoogleMapsUrl = GeoHelper.BuildGoogleMapsUrl(place.Latitude, place.Longitude, place.Name);
+        if (!place.IsDemo)
+            place.GoogleMapsUrl = GeoHelper.BuildGoogleMapsUrl(place.Latitude, place.Longitude, place.Name);
 
         return place;
     }

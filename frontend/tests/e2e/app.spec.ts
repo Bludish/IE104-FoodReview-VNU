@@ -1,29 +1,132 @@
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import type { Place, Review } from "../../src/types/api";
+import type { Place } from "../../src/features/places/placeTypes";
+import type { Review, ReviewReaction } from "../../src/features/reviews/reviewTypes";
 
-test("review reactions toggle exclusively, persist locally and sync across views", async ({ page }) => {
+test("users post and remove replies, see their report history, and cannot open admin", async ({ page }) => {
   await fixtures(page);
-  await page.goto("/");
-  const card = page.locator(".featured-review-card").first();
-  const like = card.getByRole("button", { name: "Thích", exact: true });
-  const dislike = card.getByRole("button", { name: "Không thích", exact: true });
-  await like.click();
-  await expect(like).toHaveAttribute("aria-pressed", "true");
-  await dislike.click();
-  await expect(like).toHaveAttribute("aria-pressed", "false");
-  await expect(dislike).toHaveAttribute("aria-pressed", "true");
-  await dislike.click();
-  await expect(dislike).toHaveAttribute("aria-pressed", "false");
-  await like.click();
-  await card.locator(".featured-review-open").click();
-  await expect(page.getByRole("dialog").getByRole("button", { name: "Thích", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await page.keyboard.press("Escape");
-  await page.goto("/quan/quan-1");
-  await expect(page.locator(".review-card").getByRole("button", { name: "Thích", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await page.reload();
-  await expect(page.locator(".review-card").getByRole("button", { name: "Thích", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".review-card").getByRole("link", { name: "Đăng nhập để báo cáo" })).toBeVisible();
+  const timestamp = "2026-11-18T00:00:00Z";
+  const json = (data: unknown) => ({ json: { success: true, message: "", data } });
+  let reply: { id: number; authorId: number; authorName: string; content: string; createdAt: string } | null = null;
+  await page.route("**/api/review-replies/**", async (route) => {
+    const request = route.request();
+    if (request.method() === "POST") {
+      reply = { id: 4, authorId: 10, authorName: "Bạn Kiểm Thử", content: request.postDataJSON().content, createdAt: timestamp };
+      return route.fulfill(json(reply.id));
+    }
+    if (request.method() === "DELETE") {
+      reply = null;
+      return route.fulfill(json(true));
+    }
+    return route.fulfill(json({ items: reply ? [reply] : [], totalPages: 1 }));
+  });
+  await page.route("**/api/my-reports?*", (route) => route.fulfill(json({
+    items: [{ id: 3, kind: "review", reason: 2, status: 1, createdAt: timestamp, handledAt: timestamp, placeName: "Cơm Tấm Cây Bàng" }],
+    totalPages: 1,
+  })));
+  await page.goto("/dang-nhap?next=%2Fquan-tri");
+  await page.getByLabel("Email", { exact: true }).fill("test@example.com");
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("test-password");
+  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Trang dành cho quản trị viên" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Trang chủ" }).click();
+  await page.locator(".restaurant-card").getByRole("link", { name: "Cơm Tấm Cây Bàng", exact: true }).click();
+  const review = page.locator("#reviews article").filter({ hasText: "Người đánh giá" });
+  await review.getByRole("button", { name: "Trả lời", exact: true }).click();
+  await review.getByRole("textbox", { name: "Viết phản hồi" }).fill("Bạn thường gọi món nào?");
+  await review.getByRole("button", { name: "Gửi phản hồi" }).click();
+  await expect(review.getByText("Bạn thường gọi món nào?", { exact: true })).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await review.getByRole("button", { name: "Xóa phản hồi" }).click();
+  await expect(review.getByText("Chưa có phản hồi.")).toBeVisible();
+  await page.getByRole("button", { name: "Tài khoản của Bạn Kiểm Thử" }).click();
+  await page.getByRole("link", { name: "Trang cá nhân", exact: true }).click();
+  await page.getByRole("link", { name: "Báo cáo của tôi", exact: true }).click();
+  await expect(page.getByText("Đã xử lý", { exact: true })).toBeVisible();
+  await expect(page.getByText("Thông tin sai lệch", { exact: true })).toBeVisible();
+});
+
+test("admin resolves reports and opens each admin section on mobile", async ({ page }) => {
+  await fixtures(page, undefined, 10, "Admin");
+  let status = 0;
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.route("**/api/admin/**", async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    let data: unknown = [];
+    if (path === "/api/admin/reports") data = [
+      { id: 3, reviewId: 9, reviewAuthorName: "Người đánh giá", reporterName: "Người báo cáo", reason: 2, status, createdAt: "2026-11-18T00:00:00Z" },
+    ];
+    if (path === "/api/admin/reports/3/resolve") {
+      expect(request.postDataJSON()).toEqual({ status: 1, hideReview: true });
+      status = 1;
+      data = true;
+    }
+    if (path === "/api/admin/reviews") data = { items: [], totalPages: 0 };
+    await route.fulfill({ json: { success: true, message: "", data } });
+  });
+  await page.goto("/dang-nhap");
+  await page.getByLabel("Email", { exact: true }).fill("test@example.com");
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("test-password");
+  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await page.getByRole("button", { name: "Tài khoản của Bạn Kiểm Thử" }).click();
+  await page.getByRole("link", { name: "Quản trị", exact: true }).click();
+  await page.getByRole("button", { name: "Xử lý và ẩn đánh giá", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Xác nhận", exact: true }).click();
+  await expect(page.getByText("Không còn báo cáo đang chờ.")).toBeVisible();
+  await page.getByRole("checkbox", { name: "Chỉ hiện báo cáo đang chờ" }).uncheck();
+  await expect(page.getByText("Đã xử lý", { exact: true })).toBeVisible();
+  const tabs = page.getByRole("navigation", { name: "Các mục quản trị" });
+  for (const [label, heading] of [["Đánh giá", "Kiểm duyệt đánh giá"], ["Tài khoản", "Quản lý tài khoản"], ["Địa điểm", "Quản lý địa điểm"]]) {
+    await tabs.getByRole("link", { name: label, exact: true }).click();
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("review reactions aggregate across users and sync across views", async ({ page, browser, baseURL }) => {
+  const { reactionStore } = await fixtures(page);
+  const secondContext = await browser.newContext({ viewport: { width: 320, height: 850 }, hasTouch: true });
+  try {
+    const secondPage = await secondContext.newPage();
+    await fixtures(secondPage, reactionStore, 11);
+    for (const [tab, next] of [[page, "/"], [secondPage, "/quan/quan-1"]] as const) {
+      await tab.goto(new URL(`/dang-nhap?next=${encodeURIComponent(next)}`, baseURL).href);
+      await tab.getByLabel("Email", { exact: true }).fill("test@example.com");
+      await tab.getByLabel("Mật khẩu", { exact: true }).fill("test-password");
+      await tab.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+    }
+    const card = page.locator(".featured-review-card").first();
+    const secondCard = secondPage.locator("#reviews .review-card").filter({ hasText: "Người đánh giá" });
+    await card.getByRole("button", { name: "Thả cảm xúc", exact: true }).click();
+    await expect(card.getByRole("group", { name: "Chọn cảm xúc" }).getByRole("button")).toHaveCount(6);
+    await card.getByRole("button", { name: "Yêu thích", exact: true }).click();
+    await expect(card.getByRole("status")).toContainText("1 cảm xúc. Yêu thích 1.");
+
+    await secondCard.getByRole("button", { name: "Thả cảm xúc", exact: true }).click();
+    const palette = secondCard.getByRole("group", { name: "Chọn cảm xúc" });
+    expect(await palette.evaluate((node) => {
+      const bounds = node.getBoundingClientRect();
+      return bounds.left >= 0 && bounds.right <= innerWidth;
+    })).toBe(true);
+    await palette.getByRole("button", { name: "Haha", exact: true }).click();
+    await expect(secondCard.getByRole("status")).toContainText("2 cảm xúc. Yêu thích 1, Haha 1.");
+
+    await card.locator(".featured-review-open").click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("status")).toContainText("2 cảm xúc.");
+    await dialog.getByRole("button", { name: "Yêu thích", exact: true }).click();
+    await dialog.getByRole("group", { name: "Chọn cảm xúc" }).getByRole("button", { name: "Wow", exact: true }).click();
+    await expect(dialog.getByRole("status")).toContainText("2 cảm xúc. Haha 1, Wow 1.");
+    await page.keyboard.press("Escape");
+    await expect(card.getByRole("button", { name: "Wow", exact: true })).toBeVisible();
+    await card.getByRole("button", { name: "Wow", exact: true }).click();
+    await card.getByRole("group", { name: "Chọn cảm xúc" }).getByRole("button", { name: "Wow", exact: true }).click();
+    await expect(card.getByRole("status")).toContainText("1 cảm xúc. Haha 1.");
+    await expect(card.getByRole("button", { name: "Thả cảm xúc", exact: true })).toBeVisible();
+  } finally {
+    await secondContext.close();
+  }
 });
 
 test("featured report submits real payload and keeps errors visible", async ({ page }) => {
@@ -108,7 +211,7 @@ test("featured review opens full text, browses photos and restores keyboard focu
   await expect(open).toBeFocused();
   await page.locator(".featured-review-read-more").first().click();
   await expect(dialog).toBeVisible();
-  await dialog.getByRole("link").click();
+  await dialog.getByRole("link", { name: "Xem quán và đánh giá" }).click();
   await expect(page).toHaveURL(/\/quan\/quan-1$/);
   await expect(dialog).toHaveCount(0);
 });
@@ -139,22 +242,35 @@ test("places sorting lives in filters and applies only on submit", async ({ page
   await expect(page.locator(".places-heading [role=combobox]")).toBeVisible();
 });
 
-test("featured reviews follow search and show only published high ratings", async ({ page }) => {
+test("featured reviews show published high ratings and labeled automatic reviews", async ({ page }) => {
   await fixtures(page);
-  await page.route("**/api/reviews/place/*?*", route => route.fulfill({
+  const reviewFields = {
+    placeId: 1,
+    placeName: "Cơm Tấm Cây Bàng",
+    author: { id: 99, displayName: "Featured author" },
+    createdAt: "2026-11-18T00:00:00Z",
+    updatedAt: "2026-11-18T00:00:00Z",
+    images: [],
+  };
+  await page.route("**/api/reviews/place/1?*", route => route.fulfill({
     contentType: "application/json",
     body: JSON.stringify({ success: true, data: {
       items: [
-        { id: 101, placeId: 1, status: 0, rating: 5, content: "Pending review must stay hidden" },
-        { id: 102, placeId: 1, status: 1, rating: 3, content: "Low rating must stay hidden" },
-        { id: 103, placeId: 1, status: 1, rating: 4, content: "Published featured experience", author: { id: 99, displayName: "Featured author" }, createdAt: "2026-11-18T00:00:00Z" },
+        { ...reviewFields, id: 101, status: 0, rating: 5, content: "Pending review must stay hidden" },
+        { ...reviewFields, id: 102, status: 1, rating: 3, content: "Low rating must stay hidden" },
+        { ...reviewFields, id: 103, status: 1, rating: 4, content: "Published featured experience" },
       ], totalCount: 3, pageIndex: 1, totalPages: 1,
     } }),
   }));
   await page.goto("/");
   const featured = page.locator(".featured-reviews");
   await expect(featured.getByText("Published featured experience")).toBeVisible();
-  await expect(featured.locator("article")).toHaveCount(1);
+  await expect(featured.locator("article")).toHaveCount(3);
+  const automatic = featured.getByRole("article").filter({
+    hasText: "Đánh giá tự động · Hư cấu",
+  });
+  await expect(automatic).toHaveCount(2);
+  await expect(automatic.first().locator(".featured-review-rating")).toHaveText(/[45]\/5/);
   await expect(featured.getByText("Pending review must stay hidden")).toHaveCount(0);
   await expect(featured.getByText("Low rating must stay hidden")).toHaveCount(0);
   expect(await featured.evaluate(el => el.previousElementSibling?.classList.contains("search-section") && el.nextElementSibling?.id === "places-results")).toBe(true);
@@ -164,23 +280,35 @@ test("featured reviews follow search and show only published high ratings", asyn
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await featured.screenshot({ path: `test-results/featured-reviews-${width}.png` });
   }
-  await featured.locator(".featured-review-place").click();
+  await featured.locator(".featured-review-place").first().click();
   await expect(page).toHaveURL(/\/quan\/quan-1$/);
   await page.goto("/dia-diem");
   await expect(featured).toHaveCount(0);
+  await page.goto("/");
+  const automaticLink = automatic.first().locator(".featured-review-place");
+  const destination = await automaticLink.getAttribute("href");
+  await automatic.first().getByRole("button", { name: /^Đọc tiếp đánh giá/ }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Đánh giá tự động · Hư cấu")).toBeVisible();
+  const featuredText = await dialog.locator(".featured-review-full-content").innerText();
+  await expect(dialog.getByRole("link", { name: "Đăng nhập để báo cáo" })).toBeVisible();
+  await dialog.getByRole("link", { name: "Xem quán và đánh giá" }).click();
+  await expect(page).toHaveURL(new URL(destination!, page.url()).toString());
+  await expect(page.locator("#reviews .automatic-review-card").getByText(featuredText, { exact: true })).toBeVisible();
 });
 
-test("featured reviews distinguish unavailable data from no reviews", async ({ page }) => {
+test("featured reviews retain automatic entries when community reviews fail or are empty", async ({ page }) => {
   await fixtures(page);
   await page.route("**/api/reviews/place/*?*", route => route.fulfill({ status: 503, body: "Unavailable" }));
   await page.goto("/");
   const featured = page.locator(".featured-reviews");
   await expect(featured.getByRole("status")).toBeVisible();
+  await expect(featured.getByText("Đánh giá tự động · Hư cấu")).toHaveCount(3);
   await page.unroute("**/api/reviews/place/*?*");
   await page.route("**/api/reviews/place/*?*", route => route.fulfill({ contentType: "application/json", body: JSON.stringify({ success: true, data: { items: [], totalCount: 0, pageIndex: 1, totalPages: 0 } }) }));
-  await featured.locator("button").click();
-  await expect(featured.locator(".featured-review-state")).toContainText("Chưa có đánh giá nổi bật");
-  await expect(featured.locator("article")).toHaveCount(0);
+  await featured.getByRole("button", { name: "Tải lại đánh giá nổi bật" }).click();
+  await expect(featured.locator(".featured-review-state")).toHaveCount(0);
+  await expect(featured.getByText("Đánh giá tự động · Hư cấu")).toHaveCount(3);
 });
 
 test("shared dropdown supports keyboard, selected rows and dismissal", async ({ page }) => {
@@ -218,7 +346,12 @@ test("shared dropdown supports keyboard, selected rows and dismissal", async ({ 
   await expect(page.locator(".site-footer")).toHaveCSS("border-top-width", "1px");
 });
 
-async function fixtures(page: Page) {
+async function fixtures(
+  page: Page,
+  reactionStore = new Map<string, Map<number, ReviewReaction>>(),
+  userId = 10,
+  role = "User",
+) {
   // Test-only interception. These fixtures never enter the application bundle or database.
   const places: Place[] = Array.from({ length: 14 }, (_, index) => ({
     id: index + 1,
@@ -240,10 +373,10 @@ async function fixtures(page: Page) {
     status: 1,
   }));
   let user = {
-    id: 10,
+    id: userId,
     email: "test@example.com",
     displayName: "Bạn Kiểm Thử",
-    role: "User",
+    role,
     createdAt: "2026-01-01T00:00:00Z",
     totalReviews: 1,
     totalFavorites: 0,
@@ -265,7 +398,7 @@ async function fixtures(page: Page) {
   const writes: { path: string; method: string; body: unknown }[] = [];
   let failed = false,
     hidden = false;
-  await page.route("**/api/**", async (route) => {
+  await page.route((url) => url.pathname.startsWith("/api/"), async (route) => {
     const req = route.request(),
       url = new URL(req.url()),
       path = url.pathname,
@@ -347,15 +480,34 @@ async function fixtures(page: Page) {
         menuItems: [{ id: 1, name: "Cơm sườn nướng", price: 28000 }],
         recentReviews: reviews,
       };
+    } else if (path.startsWith("/api/review-reactions/")) {
+      const target = path.split("/").at(-1)!;
+      const votes = reactionStore.get(target) ?? new Map<number, ReviewReaction>();
+      const account = req.headers().authorization ? user.id : null;
+      if (method === "PUT") {
+        if (account === null) return route.fulfill({ status: 401 });
+        const reaction = req.postDataJSON().reaction as ReviewReaction | null;
+        if (reaction) votes.set(account, reaction);
+        else votes.delete(account);
+        reactionStore.set(target, votes);
+      }
+      const counts: Partial<Record<ReviewReaction, number>> = {};
+      for (const reaction of votes.values()) counts[reaction] = (counts[reaction] ?? 0) + 1;
+      data = { mine: account === null ? null : votes.get(account) ?? null, counts };
     } else if (path === "/api/upload")
       data = { url: "/uploads/test-image.webp" };
+    else if (path === "/api/contact" && method === "POST") data = { id: 42 };
     else if (path.endsWith("/report")) data = { id: 40, status: 0 };
     else if (path.startsWith("/api/reviews/place/") && method === "POST") {
       const input = req.postDataJSON();
+      const place = places.find((item) => item.id === Number(path.split("/").at(-1)));
+      if (!place) return route.fulfill({ status: 404 });
       const created = {
         ...review,
         ...input,
         id: 30,
+        placeId: place.id,
+        placeName: place.name,
         author: { id: user.id, displayName: user.displayName },
         images: [],
       };
@@ -373,9 +525,18 @@ async function fixtures(page: Page) {
       reviews = reviews.filter((r) => r.id !== Number(path.split("/").at(-1)));
       data = true;
     } else if (path.startsWith("/api/reviews/")) {
-      const items = path.endsWith("/my")
+      let items = path.endsWith("/my")
         ? reviews.filter((r) => r.author.id === user.id)
         : reviews;
+      if (path.startsWith("/api/reviews/place/")) {
+        items = items.filter((r) => r.placeId === Number(path.split("/").at(-1)));
+      }
+      if (path.endsWith("/community")) {
+        items = items.filter((review) =>
+          (!url.searchParams.has("withPhotos") || review.images.length > 0) &&
+          (!url.searchParams.has("fiveStars") || review.rating === 5),
+        ).map((review) => ({ ...review, placeSlug: "quan-1" }));
+      }
       data = {
         items,
         totalCount: items.length,
@@ -406,7 +567,9 @@ async function fixtures(page: Page) {
     return ok(data);
   });
   return {
+    reactionStore,
     writes,
+    places,
     fail: () => {
       failed = true;
     },
@@ -416,6 +579,74 @@ async function fixtures(page: Page) {
     saved,
   };
 }
+
+test("place reviews integrate stable, labeled automatic entries", async ({ page }) => {
+  const { places, writes } = await fixtures(page);
+  places[3].isDemo = true;
+  await page.goto("/quan/quan-1");
+  const reviews = page.getByRole("region", { name: "Đánh giá quán" });
+  const cards = reviews.locator(".automatic-review-card");
+  await expect(cards).toHaveCount(3);
+  const first = await cards.allTextContents();
+  await expect(reviews.locator("article.review-card:not(.automatic-review-card)")).toHaveCount(1);
+  await expect(reviews.getByText("Đánh giá tự động · Hư cấu", { exact: true })).toHaveCount(3);
+  await expect(page.getByRole("heading", { name: "Gợi ý cách viết đánh giá" })).toHaveCount(0);
+  await page.reload();
+  await expect(cards).toHaveCount(3);
+  expect(await cards.allTextContents()).toEqual(first);
+
+  await page.goto("/quan/quan-4");
+  await expect(cards).toHaveCount(2);
+  await expect(reviews.locator("article.review-card:not(.automatic-review-card)")).toHaveCount(0);
+  expect(writes).toHaveLength(0);
+});
+
+test("account review composer keeps a draft on failure and posts it to the chosen place", async ({ page }) => {
+  const { places, writes } = await fixtures(page);
+  places[13].isDemo = true;
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto("/tai-khoan");
+  await page.getByLabel("Email", { exact: true }).fill("test@example.com");
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("test-password");
+  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await page.getByRole("link", { name: "Viết đánh giá quán" }).click();
+  const composer = page.getByRole("region", { name: "Viết đánh giá quán" });
+  const picker = composer.getByLabel("Quán bạn muốn đánh giá");
+  await expect(picker.locator("option")).toHaveCount(14);
+  await expect(picker.locator('option[value="14"]')).toHaveCount(0);
+  await picker.selectOption("7");
+
+  const content = composer.getByLabel("Kể một chút về bữa ăn của bạn");
+  const comment = "Mình thử món này sau giờ học và thấy vừa miệng.";
+  await content.fill(comment);
+  const rating = composer.getByRole("radio", { name: "4 sao", exact: true });
+  await rating.focus();
+  await rating.press("Space");
+
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await picker.selectOption("8");
+  await expect(picker).toHaveValue("7");
+  await expect(content).toHaveValue(comment);
+
+  const submit = composer.getByRole("button", { name: "Đăng đánh giá", exact: true });
+  await page.route("**/api/reviews/place/7", (route) => route.fulfill({ status: 503 }));
+  await submit.click();
+  await expect(composer.getByRole("alert")).toBeVisible();
+  await expect(content).toHaveValue(comment);
+  await expect(rating).toBeChecked();
+  await page.unroute("**/api/reviews/place/7");
+  await submit.click();
+
+  await expect(picker).toHaveValue("");
+  const posted = page.locator(".account-content .review-card");
+  await expect(posted).toContainText(comment);
+  await expect(posted).toContainText("Góc ngon kiểm thử 7");
+  expect(writes.find((write) => write.path === "/api/reviews/place/7")).toMatchObject({
+    method: "POST",
+    body: { content: comment, rating: 4, imageUrls: [] },
+  });
+});
+
 test("search, empty results, real pagination, filters and Back preserve URL state", async ({
   page,
 }) => {
@@ -432,7 +663,7 @@ test("search, empty results, real pagination, filters and Back preserve URL stat
   await page
     .getByRole("link", { name: "Góc ngon kiểm thử 7", exact: true })
     .click();
-  await page.getByRole("link", { name: "← Quay lại danh sách" }).click();
+  await page.getByRole("link", { name: "Quay lại danh sách", exact: true }).click();
   await expect(page).toHaveURL(/page=2/);
   await page.getByRole("searchbox").fill("Cơm");
   await page.getByRole("button", { name: "Tìm quán", exact: true }).click();
@@ -481,16 +712,16 @@ test("login errors, favorites, profile, write/edit/delete review and report", as
     .locator(".restaurant-card")
     .getByRole("link", { name: "Cơm Tấm Cây Bàng", exact: true })
     .click();
-  await page.getByRole("button", { name: "Chia sẻ trải nghiệm" }).click();
-  await page.getByRole("radio", { name: "4 sao", exact: true }).focus();
-  await page.getByRole("radio", { name: "4 sao", exact: true }).press("Space");
-  await page
-    .getByLabel("Kể một chút về bữa ăn của bạn")
-    .fill("Review tạo trong kiểm thử tự động.");
-  page.once("dialog", (dialog) => dialog.dismiss());
-  await page.getByRole("button", { name: "Đóng hộp thoại" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.locator('.image-uploader input[type="file"]').setInputFiles({
+  const composer = page.locator(".place-review-composer");
+  const comment = composer.getByLabel("Kể một chút về bữa ăn của bạn");
+  await expect(comment).toBeVisible();
+  await expect(page.getByRole("button", { name: "Chia sẻ trải nghiệm" })).toHaveCount(0);
+  expect(await composer.evaluate((node) => node.nextElementSibling?.classList.contains("review-list"))).toBe(true);
+  const fourStars = composer.getByRole("radio", { name: "4 sao", exact: true });
+  await fourStars.focus();
+  await fourStars.press("Space");
+  await comment.fill("Review tạo trong kiểm thử tự động.");
+  await composer.locator('.image-uploader input[type="file"]').setInputFiles({
     name: "review.png",
     mimeType: "image/png",
     buffer: Buffer.from(
@@ -498,12 +729,17 @@ test("login errors, favorites, profile, write/edit/delete review and report", as
       "base64",
     ),
   });
-  await page
-    .getByRole("button", { name: "Đăng đánh giá", exact: true })
-    .click();
+  const send = composer.getByRole("button", { name: "Đăng đánh giá", exact: true });
+  await page.route("**/api/reviews/place/1", route => route.fulfill({ status: 503 }));
+  await send.click();
+  await expect(composer.getByRole("alert")).toBeVisible();
+  await expect(comment).toHaveValue("Review tạo trong kiểm thử tự động.");
+  await page.unroute("**/api/reviews/place/1");
+  await send.click();
   await expect(
     page.getByText("Review tạo trong kiểm thử tự động.", { exact: true }),
   ).toBeVisible();
+  await expect(comment).toHaveValue("");
   expect(
     state.writes.find((w) => w.path === "/api/reviews/place/1")?.body,
   ).toMatchObject({
@@ -517,14 +753,15 @@ test("login errors, favorites, profile, write/edit/delete review and report", as
     ),
   ).toBe(true);
   await page.getByRole("button", { name: "Chỉnh sửa", exact: true }).click();
-  await page
+  await page.getByRole("dialog")
     .getByLabel("Kể một chút về bữa ăn của bạn")
     .fill("Review đã chỉnh sửa trong kiểm thử.");
   await page.getByRole("button", { name: "Lưu thay đổi" }).click();
   await expect(
     page.getByText("Review đã chỉnh sửa trong kiểm thử.", { exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Báo cáo", exact: true }).click();
+  await page.locator("#reviews article").filter({ hasText: "Người đánh giá" })
+    .getByRole("button", { name: "Báo cáo", exact: true }).click();
   await page
     .getByRole("combobox", { name: "Lý do báo cáo", exact: true })
     .click();
@@ -538,8 +775,44 @@ test("login errors, favorites, profile, write/edit/delete review and report", as
   await expect(
     page.getByText("Review đã chỉnh sửa trong kiểm thử.", { exact: true }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: /Bạn Kiểm Thử/ }).click();
-  await page.getByRole("link", { name: "Hồ sơ của tôi", exact: true }).click();
+  const accountTrigger = page.getByRole("button", { name: "Tài khoản của Bạn Kiểm Thử" });
+  const accountMenu = page.getByRole("navigation", { name: "Menu tài khoản" });
+  await expect(accountTrigger).toHaveText("");
+  await accountTrigger.focus();
+  await accountTrigger.press("Enter");
+  await expect(accountMenu.getByText("Bạn Kiểm Thử", { exact: true })).toBeVisible();
+  await expect(accountMenu.getByRole("link")).toHaveCount(1);
+  await expect(accountMenu.getByRole("link", { name: "Trang cá nhân", exact: true })).toBeVisible();
+  await expect(accountMenu.getByRole("button", { name: "Đăng xuất", exact: true })).toBeVisible();
+  await expect(accountMenu.getByRole("button", { name: "Đăng tin" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(accountMenu).toHaveCount(0);
+  await expect(accountTrigger).toBeFocused();
+  await page.setViewportSize({ width: 320, height: 780 });
+  await accountTrigger.click();
+  const fitsScreen = await accountMenu.evaluate((node) => {
+    const bounds = node.getBoundingClientRect();
+    return bounds.left >= 0 && bounds.right <= window.innerWidth;
+  });
+  expect(fitsScreen).toBe(true);
+  await accountMenu.getByRole("link", { name: "Trang cá nhân", exact: true }).click();
+  await expect(accountMenu).toHaveCount(0);
+  await expect(page).toHaveURL(/\/tai-khoan$/);
+  const profileNav = page.getByRole("navigation", { name: "Các mục trang cá nhân" });
+  await expect(profileNav.getByRole("link")).toHaveText([
+    "Hồ sơ của tôi", "Quán đã lưu", "Đánh giá của tôi", "Báo cáo của tôi",
+  ]);
+  for (const [label, path] of [
+    ["Đánh giá của tôi", "/tai-khoan/danh-gia"],
+    ["Báo cáo của tôi", "/tai-khoan/bao-cao"],
+    ["Hồ sơ của tôi", "/tai-khoan"],
+  ]) {
+    const link = profileNav.getByRole("link", { name: label, exact: true });
+    await link.click();
+    await expect(page).toHaveURL(new URL(path, page.url()).href);
+    await expect(link).toHaveAttribute("aria-current", "page");
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByLabel("Tên hiển thị", { exact: true }).fill("Tên Mới");
   await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
   await expect(
@@ -557,12 +830,17 @@ test("card hover keeps text flat and reveals text-link decoration only on intera
   page,
 }) => {
   await fixtures(page);
+  await page.route("https://images.unsplash.com/photo-1555939594-58d7cb561ad1?**",
+    route => route.fulfill({ path: "public/images/catalog-demo/rice.jpg" }));
   await page.goto("/");
   const card = page.locator(".restaurant-card").first();
   await card.scrollIntoViewIfNeeded();
   const box = (await card.boundingBox())!;
   const contentBox = await card.locator(".card-body").boundingBox();
+  const cover = card.locator(".card-image-link > img");
   await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.25);
+  await expect(cover).not.toHaveCSS("transform", "none");
+  await expect.poll(() => card.evaluate(el => parseFloat(el.style.getPropertyValue("--tilt-y")))).toBeGreaterThan(0);
   await expect(card).toHaveCSS("transform", "none");
   await expect(card.locator(".card-body")).toHaveCSS("transform", "none");
   expect(await card.locator(".card-body").boundingBox()).toEqual(contentBox);
@@ -573,6 +851,8 @@ test("card hover keeps text flat and reveals text-link decoration only on intera
   await page.mouse.move(0, 0);
   await expect(title).toHaveCSS("text-decoration-line", "none");
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await cover.hover();
+  await expect(cover).toHaveCSS("transform", "none");
   await expect
     .poll(() => card.evaluate((el) => getComputedStyle(el).transform))
     .toBe("none");
@@ -587,6 +867,48 @@ test("card hover keeps text flat and reveals text-link decoration only on intera
     return Math.abs(text.y + text.height / 2 - arrow.y - arrow.height / 2);
   });
   expect(centers).toBeLessThan(1);
+});
+test("home illustration stays in place on hover and tap while pause still works", async ({ page, browser }) => {
+  await fixtures(page);
+  await page.goto("/");
+  const story = page.locator(".food-story");
+  const plate = story.locator(".food-story-plate");
+  const bowl = story.locator(".food-story-dish");
+  const chat = story.locator(".food-story-bubbles");
+  const box = (await story.boundingBox())!;
+  const inlineOffset = (element: typeof story) =>
+    element.evaluate(el => parseFloat(getComputedStyle(el).translate) || 0);
+
+  await page.mouse.move(box.x + box.width * 0.82, box.y + box.height / 2);
+  await expect(story).not.toHaveAttribute("data-tilting", "true");
+  expect(await inlineOffset(plate)).toBe(0);
+  expect(await inlineOffset(bowl)).toBe(0);
+  expect(await inlineOffset(chat)).toBe(0);
+  await story.getByRole("button", { name: "Tạm dừng hoạt ảnh món ăn" }).click();
+  await page.mouse.move(box.x + box.width * 0.82, box.y + box.height / 2);
+  await expect.poll(() => inlineOffset(bowl)).toBe(0);
+  await expect(story.locator(".food-story-dish img")).toHaveCSS("animation-play-state", "paused");
+
+  await story.getByRole("button", { name: "Tiếp tục hoạt ảnh món ăn" }).click();
+  await page.mouse.move(box.x + box.width * 0.82, box.y + box.height / 2);
+  await expect(story.locator(".food-story-dish img")).toHaveCSS("animation-play-state", "running");
+  await expect(story).not.toHaveAttribute("data-tilting", "true");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => inlineOffset(bowl)).toBe(0);
+  await expect(story.locator(".food-story-dish img")).toHaveCSS("animation-name", "none");
+
+  const mobile = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 850 } });
+  try {
+    const mobilePage = await mobile.newPage();
+    await mobilePage.goto(page.url());
+    const mobileStory = mobilePage.locator(".food-story");
+    await expect(mobileStory.locator(".food-story-dish img")).toHaveCSS("animation-name", "none");
+    await expect(mobileStory.locator(".food-story-steam path").first()).toHaveCSS("animation-name", "food-story-steam-rise");
+    await mobileStory.locator(".food-story-dish").tap();
+    await expect(mobileStory).not.toHaveAttribute("data-tilting", "true");
+  } finally {
+    await mobile.close();
+  }
 });
 test("responsive pages fit 390px, 768px and 1440px and keep mobile navigation usable", async ({
   page,
@@ -638,9 +960,20 @@ test("responsive pages fit 390px, 768px and 1440px and keep mobile navigation us
     .getByRole("navigation", { name: "Điều hướng trên điện thoại" })
     .getByRole("link", { name: "Cộng đồng" })
     .click();
-  await expect(
-    page.getByText("Bảng tin cộng đồng đang chờ tích hợp", { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Đánh giá từ cộng đồng" })).toBeVisible();
+  await expect(page.locator(".review-card").first()).toBeVisible();
+  await expect(page.locator('.review-card a[href="/quan/quan-1"]').first()).toBeVisible();
+  const automatic = page.locator("#community-feed .automatic-review-card");
+  await expect(automatic).toHaveCount(3);
+  await expect(automatic.first().getByRole("link", { name: "Đăng nhập để thả cảm xúc" })).toBeVisible();
+  await page.getByRole("button", { name: "5 sao", exact: true }).click();
+  await expect(automatic.first().locator(".review-rating")).toHaveText("5/5");
+  expect(await automatic.locator(".review-rating").allTextContents()).not.toContain("4/5");
+  await page.getByRole("button", { name: "Có ảnh" }).click();
+  await expect(page).toHaveURL(/loc=photos/);
+  await expect(page.getByRole("button", { name: "Có ảnh" })).toHaveAttribute("aria-pressed", "true");
+  await expect(automatic).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 test("API failures are honest and hidden places are not rendered publicly", async ({
   page,
@@ -653,7 +986,7 @@ test("API failures are honest and hidden places are not rendered publicly", asyn
   ).toBeVisible();
   await expect(page.locator(".restaurant-card")).toHaveCount(0);
 });
-test("hidden detail and missing API forms cannot masquerade as successful features", async ({
+test("hidden places stay hidden and contact confirms only a successful submission", async ({
   page,
 }) => {
   const state = await fixtures(page);
@@ -663,11 +996,19 @@ test("hidden detail and missing API forms cannot masquerade as successful featur
     page.getByRole("heading", { name: "Quán chưa được công khai" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Chia sẻ trải nghiệm" }),
+    page.locator(".place-review-composer"),
   ).toHaveCount(0);
   await page.goto("/lien-he");
-  await expect(
-    page.getByRole("button", { name: "Chưa hỗ trợ gửi thông tin" }),
-  ).toBeDisabled();
   expect(state.writes).toHaveLength(0);
+  await page.getByLabel("Chủ đề").selectOption("correction");
+  const message = "Giờ mở cửa của quán cần cập nhật.";
+  await page.getByLabel("Nội dung").fill(message);
+  await page.route("**/api/contact", route => route.fulfill({ status: 503 }));
+  await page.getByRole("button", { name: "Gửi góp ý" }).click();
+  await expect(page.getByRole("alert")).toContainText("Máy chủ chưa xử lý");
+  await expect(page.getByLabel("Nội dung")).toHaveValue(message);
+  await page.unroute("**/api/contact");
+  await page.getByRole("button", { name: "Gửi góp ý" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Mã tiếp nhận #42" })).toBeVisible();
+  expect(state.writes).toEqual([{ path: "/api/contact", method: "POST", body: { topic: "correction", message } }]);
 });

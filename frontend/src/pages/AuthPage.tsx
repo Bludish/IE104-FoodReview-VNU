@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { api } from "../services/api";
-import { ApiError } from "../services/http";
-import { useAuth } from "../contexts/AuthContext";
-import { useToast } from "../contexts/ToastContext";
-import { errorMessage, safeReturnTo } from "../utils/format";
-import { Icon } from "../components/common/Icon";
+import { accountApi } from "../features/account/accountApi";
+import { ApiError } from "../shared/api/http";
+import { useAuth } from "../features/account/AuthContext";
+import { useToast } from "../shared/ui/ToastContext";
+import { errorMessage, safeReturnTo } from "../shared/format";
+import { Icon } from "../shared/ui/Icon";
 export function AuthPage({ register = false }: { register?: boolean }) {
   const [params] = useSearchParams(),
     { user, accept } = useAuth(),
@@ -73,8 +73,8 @@ export function AuthPage({ register = false }: { register?: boolean }) {
               if (register && !displayName)
                 throw Error("Vui lòng nhập tên hiển thị.");
               const result = register
-                ? await api.register(email, password, displayName)
-                : await api.login(email, password);
+                ? await accountApi.register(email, password, displayName)
+                : await accountApi.login(email, password);
               await accept(result);
               notify(
                 register

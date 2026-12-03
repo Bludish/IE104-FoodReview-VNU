@@ -57,7 +57,7 @@ public class InteractionService : IInteractionService
                 p.PriceMin, p.PriceMax, p.OpeningHours, p.CoverImageUrl,
                 COALESCE(ROUND(AVG(CASE WHEN r.Status = 1 THEN r.Rating END), 1), 0.0)::DOUBLE PRECISION AS AverageRating,
                 COUNT(CASE WHEN r.Status = 1 THEN 1 END) AS ReviewCount,
-                p.Status
+                p.Status, p.IsDemo, p.SourceUrl
             FROM Favorites f
             JOIN Places p ON f.PlaceId = p.Id
             JOIN Areas a ON p.AreaId = a.Id
@@ -76,13 +76,19 @@ public class InteractionService : IInteractionService
         using var conn = _dbFactory.CreateConnection();
 
         var review = await conn.QueryFirstOrDefaultAsync<ReviewRow>(
-            "SELECT r.Id, r.Content, r.UserId, u.DisplayName AS AuthorName FROM Reviews r JOIN Users u ON r.UserId = u.Id WHERE r.Id = @Id",
+            """
+            SELECT r.Id, r.Content, r.UserId, u.DisplayName AS AuthorName
+            FROM Reviews r JOIN Users u ON r.UserId = u.Id JOIN Places p ON r.PlaceId = p.Id
+            WHERE r.Id = @Id AND r.Status = 1 AND p.Status = 1
+            """,
             new { Id = request.ReviewId });
 
         if (review == null)
         {
             throw new KeyNotFoundException("Không tìm thấy đánh giá cần báo cáo.");
         }
+        if (review.UserId == userId || !Enum.IsDefined(request.Reason))
+            throw new InvalidOperationException("Không thể gửi báo cáo cho yêu cầu này.");
 
         var reporter = await conn.QueryFirstOrDefaultAsync<User>(
             "SELECT * FROM Users WHERE Id = @Id", new { Id = userId });

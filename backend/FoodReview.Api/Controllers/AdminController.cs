@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using FoodReview.Api.DTOs;
@@ -10,6 +11,7 @@ namespace FoodReview.Api.Controllers;
 [Authorize(Roles = "Admin")]
 [ApiController]
 [Route("api/[controller]")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class AdminController : ControllerBase
 {
     private readonly IAdminService _adminService;
@@ -41,10 +43,14 @@ public class AdminController : ControllerBase
             return Unauthorized(new ApiResponse<bool>(false, "Phiên làm việc admin không hợp lệ."));
         }
 
+        if (request.Status is not (ReportStatus.Resolved or ReportStatus.Dismissed)
+            || (request.HideReview && request.Status != ReportStatus.Resolved))
+            return BadRequest(new ApiResponse<bool>(false, "Trạng thái xử lý không hợp lệ."));
+
         var success = await _adminService.ResolveReportAsync(id, adminId, request);
         if (!success)
         {
-            return NotFound(new ApiResponse<bool>(false, "Không tìm thấy báo cáo."));
+            return NotFound(new ApiResponse<bool>(false, "Không tìm thấy báo cáo đang chờ xử lý."));
         }
 
         return Ok(new ApiResponse<bool>(true, "Đã xử lý báo cáo thành công.", true));
@@ -54,10 +60,56 @@ public class AdminController : ControllerBase
     /// [Admin] Xem danh sách tất cả người dùng trong hệ thống
     /// </summary>
     [HttpGet("users")]
-    public async Task<ActionResult<ApiResponse<List<UserProfileDto>>>> GetUsers()
+    public async Task<ActionResult<ApiResponse<List<AdminUserDto>>>> GetUsers()
     {
         var users = await _adminService.GetAllUsersAsync();
-        return Ok(new ApiResponse<List<UserProfileDto>>(true, "Lấy danh sách người dùng thành công.", users));
+        return Ok(new ApiResponse<List<AdminUserDto>>(true, "Lấy danh sách người dùng thành công.", users));
+    }
+
+    [HttpPut("users/{id:int}/status")]
+    public async Task<ActionResult<ApiResponse<bool>>> SetUserStatus(int id, SetStatusRequest request)
+    {
+        if (request.Status > 1)
+            return BadRequest(new ApiResponse<bool>(false, "Trạng thái tài khoản không hợp lệ."));
+        var success = await _adminService.SetUserStatusAsync(id, request.Status);
+        return !success
+            ? NotFound(new ApiResponse<bool>(false, "Không tìm thấy tài khoản người dùng để cập nhật."))
+            : Ok(new ApiResponse<bool>(true, "Đã cập nhật tài khoản.", true));
+    }
+
+    [HttpGet("reports/automatic")]
+    public async Task<ActionResult<ApiResponse<List<AdminAutomaticReportDto>>>> GetAutomaticReports()
+    {
+        var reports = await _adminService.GetAutomaticReportsAsync();
+        return Ok(new ApiResponse<List<AdminAutomaticReportDto>>(true, "Đã tải báo cáo đánh giá tự động.", reports));
+    }
+
+    [HttpPut("reports/automatic/{id:int}/resolve")]
+    public async Task<ActionResult<ApiResponse<bool>>> ResolveAutomaticReport(int id, SetStatusRequest request)
+    {
+        if (request.Status is not (1 or 2))
+            return BadRequest(new ApiResponse<bool>(false, "Trạng thái xử lý không hợp lệ."));
+        var success = await _adminService.ResolveAutomaticReportAsync(id, request.Status);
+        return !success
+            ? NotFound(new ApiResponse<bool>(false, "Không tìm thấy báo cáo tự động đang chờ xử lý."))
+            : Ok(new ApiResponse<bool>(true, "Đã cập nhật báo cáo.", true));
+    }
+
+    [HttpGet("reviews")]
+    public async Task<ActionResult<ApiResponse<PagedResult<AdminReviewDto>>>> GetReviews(
+        [FromQuery, Range(1, 1000000)] int page = 1)
+    {
+        var result = await _adminService.GetReviewsAsync(page);
+        return Ok(new ApiResponse<PagedResult<AdminReviewDto>>(true, "Đã tải đánh giá.", result));
+    }
+
+    [HttpPut("places/{id:int}/status")]
+    public async Task<ActionResult<ApiResponse<bool>>> SetPlaceStatus(int id, SetStatusRequest request)
+    {
+        var success = await _adminService.SetPlaceStatusAsync(id, request.Status);
+        return !success
+            ? NotFound(new ApiResponse<bool>(false, "Không tìm thấy quán."))
+            : Ok(new ApiResponse<bool>(true, "Đã cập nhật trạng thái quán.", true));
     }
 
     /// <summary>
@@ -91,6 +143,8 @@ public class AdminController : ControllerBase
     [HttpPut("reviews/{id:int}/visibility")]
     public async Task<ActionResult<ApiResponse<bool>>> ToggleReviewVisibility(int id, [FromBody] ReviewStatus newStatus)
     {
+        if (!Enum.IsDefined(newStatus))
+            return BadRequest(new ApiResponse<bool>(false, "Trạng thái đánh giá không hợp lệ."));
         var success = await _adminService.ToggleReviewVisibilityAsync(id, newStatus);
         if (!success)
         {

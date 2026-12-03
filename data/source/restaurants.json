@@ -1,0 +1,461 @@
+{
+  "source": {
+    "name": "OpenStreetMap",
+    "attribution": "© OpenStreetMap contributors",
+    "attribution_url": "https://www.openstreetmap.org/copyright",
+    "license": "ODbL 1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "osm_snapshot_at": "2026-11-30T21:26:17Z"
+  },
+  "search": {
+    "center": {
+      "name": "Nhà Văn Hóa Sinh Viên",
+      "latitude": 10.8753395,
+      "longitude": 106.8000331,
+      "source_url": "https://www.openstreetmap.org/node/9593572489"
+    },
+    "radius_m": 2000,
+    "categories": [
+      "restaurant",
+      "fast_food",
+      "food_court"
+    ],
+    "limit": 70,
+    "sort": "straight_line_distance"
+  },
+  "summary": {
+    "found": 28,
+    "saved": 26,
+    "merged_duplicates": 1,
+    "excluded_possible_water_point": 1,
+    "excluded_by_limit": 0,
+    "missing_name": 2,
+    "missing_address": 23,
+    "incomplete_address": 2,
+    "needs_review": 25
+  },
+  "restaurants": [
+    {
+      "name": "Quán Cơm Thành Tài",
+      "address": null,
+      "latitude": 10.8753844,
+      "longitude": 106.7993009,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4838067252",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8753844%2C106.7993009",
+      "distance_m": 80,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": "/images/restaurant-illustrations/com-ga.jpg",
+      "coverImageKind": "illustration"
+    },
+    {
+      "name": "Mì Cay Naga",
+      "address": null,
+      "latitude": 10.8749461,
+      "longitude": 106.7988693,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4838067286",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8749461%2C106.7988693",
+      "distance_m": 134,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Hội Quán Sinh Viên Chiến Đạt",
+      "address": null,
+      "latitude": 10.8737944,
+      "longitude": 106.8001592,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4831043238",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8737944%2C106.8001592",
+      "distance_m": 172,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "IU Canteen",
+      "address": "William Shakespeare, Đông Hòa, Dĩ An, Bình Dương",
+      "latitude": 10.8776017,
+      "longitude": 106.8006565,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4824322661",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8776017%2C106.8006565",
+      "distance_m": 261,
+      "missing_fields": [],
+      "review_flags": [
+        "incomplete_address"
+      ],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Nhà Hàng Cơm Chay 8k",
+      "address": null,
+      "latitude": 10.8725181,
+      "longitude": 106.804079,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4838067243",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8725181%2C106.804079",
+      "distance_m": 542,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "additional_source_urls": [
+        "https://www.openstreetmap.org/way/292070482"
+      ],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Nhà Ăn A10",
+      "address": null,
+      "latitude": 10.8768499,
+      "longitude": 106.806051,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4809086650",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8768499%2C106.806051",
+      "distance_m": 678,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Nhà Ăn A3",
+      "address": null,
+      "latitude": 10.8778356,
+      "longitude": 106.8061546,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4809049513",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8778356%2C106.8061546",
+      "distance_m": 724,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Nhà Ăn A11",
+      "address": "A11",
+      "latitude": 10.876471,
+      "longitude": 106.8066492,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4765847121",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.876471%2C106.8066492",
+      "distance_m": 733,
+      "missing_fields": [],
+      "review_flags": [
+        "incomplete_address"
+      ],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Nhà ăn A4",
+      "address": null,
+      "latitude": 10.8780815,
+      "longitude": 106.8062707,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4809124644",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8780815%2C106.8062707",
+      "distance_m": 746,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": null,
+      "address": null,
+      "latitude": 10.8802423,
+      "longitude": 106.794491,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4838067238",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8802423%2C106.794491",
+      "distance_m": 815,
+      "missing_fields": [
+        "name",
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Canteen H6",
+      "address": null,
+      "latitude": 10.8798233,
+      "longitude": 106.8063266,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4765816206",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8798233%2C106.8063266",
+      "distance_m": 849,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": "/images/restaurant-illustrations/com-ga.jpg",
+      "coverImageKind": "illustration"
+    },
+    {
+      "name": "Phở A9",
+      "address": null,
+      "latitude": 10.8789628,
+      "longitude": 106.8069176,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4809094966",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8789628%2C106.8069176",
+      "distance_m": 853,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": "/images/restaurant-illustrations/pho.jpg",
+      "coverImageKind": "illustration"
+    },
+    {
+      "name": "Nhà ăn A8",
+      "address": null,
+      "latitude": 10.8786917,
+      "longitude": 106.807438,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4809094969",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8786917%2C106.807438",
+      "distance_m": 890,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Phở A8 + Tạp hóa",
+      "address": null,
+      "latitude": 10.8789548,
+      "longitude": 106.8073615,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4809094970",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8789548%2C106.8073615",
+      "distance_m": 896,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": "/images/restaurant-illustrations/pho.jpg",
+      "coverImageKind": "illustration"
+    },
+    {
+      "name": "Phở A12",
+      "address": null,
+      "latitude": 10.878563,
+      "longitude": 106.8078418,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4809094973",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.878563%2C106.8078418",
+      "distance_m": 925,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": "/images/restaurant-illustrations/pho.jpg",
+      "coverImageKind": "illustration"
+    },
+    {
+      "name": "Bánh ướt A18",
+      "address": null,
+      "latitude": 10.8798466,
+      "longitude": 106.8083531,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4809060672",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8798466%2C106.8083531",
+      "distance_m": 1038,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": "/images/restaurant-illustrations/banh-uot.jpg",
+      "coverImageKind": "illustration"
+    },
+    {
+      "name": "Nhà hàng Mimosa",
+      "address": null,
+      "latitude": 10.8724503,
+      "longitude": 106.7905938,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/way/727362150",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8724503%2C106.7905938",
+      "distance_m": 1080,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Căn tin KTX",
+      "address": null,
+      "latitude": 10.8711157,
+      "longitude": 106.7905609,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/way/291412046",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8711157%2C106.7905609",
+      "distance_m": 1136,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Nhà ăn AH1",
+      "address": null,
+      "latitude": 10.8815531,
+      "longitude": 106.8086954,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4809030777",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8815531%2C106.8086954",
+      "distance_m": 1171,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": null,
+      "address": null,
+      "latitude": 10.881469,
+      "longitude": 106.8087766,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4809030774",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.881469%2C106.8087766",
+      "distance_m": 1173,
+      "missing_fields": [
+        "name",
+        "address"
+      ],
+      "review_flags": [
+        "possible_duplicate_nearby"
+      ],
+      "possible_duplicate_source_url": "https://www.openstreetmap.org/node/4809030777",
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Nhà ăn AG4",
+      "address": null,
+      "latitude": 10.8810396,
+      "longitude": 106.8099903,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4809060667",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8810396%2C106.8099903",
+      "distance_m": 1259,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Nhà ăn AG3",
+      "address": null,
+      "latitude": 10.8808807,
+      "longitude": 106.8101132,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4809060668",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8808807%2C106.8101132",
+      "distance_m": 1261,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Quán Bia Tươi Sài Gòn AGATA",
+      "address": null,
+      "latitude": 10.8800307,
+      "longitude": 106.7867928,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/4838067235",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8800307%2C106.7867928",
+      "distance_m": 1537,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Nhà ăn 2",
+      "address": null,
+      "latitude": 10.8891999,
+      "longitude": 106.8047624,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/relation/3863095",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8891999%2C106.8047624",
+      "distance_m": 1625,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Nhà ăn 1",
+      "address": null,
+      "latitude": 10.8898418,
+      "longitude": 106.8034373,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/relation/3863094",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8898418%2C106.8034373",
+      "distance_m": 1655,
+      "missing_fields": [
+        "address"
+      ],
+      "review_flags": [],
+      "coverImageUrl": null,
+      "coverImageKind": null
+    },
+    {
+      "name": "Napoli Pizza",
+      "address": "356A Hoàng Hữu Nam, Long Bình, Hồ Chí Minh",
+      "latitude": 10.8660655,
+      "longitude": 106.8137739,
+      "category": "restaurant",
+      "source_url": "https://www.openstreetmap.org/node/14270110462",
+      "directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.8660655%2C106.8137739",
+      "distance_m": 1821,
+      "missing_fields": [],
+      "review_flags": [],
+      "coverImageUrl": "/images/restaurant-illustrations/pizza.jpg",
+      "coverImageKind": "illustration"
+    }
+  ]
+}

@@ -1,66 +1,133 @@
-import { Link } from "react-router-dom";
-import { Unavailable } from "../components/common/States";
-import { Icon } from "../components/common/Icon";
+import { useCallback } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { EmptyState, ErrorState } from "../shared/ui/States";
+import { Icon } from "../shared/ui/Icon";
+import { Pagination } from "../shared/ui/Pagination";
+import { ReviewCard } from "../features/reviews/ReviewCard";
+import { AutomaticReviewCard } from "../features/reviews/AutomaticReviewCard";
+import { loadAutomaticReviewGroups } from "../features/reviews/automaticReviews";
+import { positiveInt } from "../features/places/usePlaceFilters";
+import { useResource } from "../shared/hooks/useResource";
+import { placesApi } from "../features/places/placesApi";
+import { reviewsApi } from "../features/reviews/reviewsApi";
+
+const filters = [
+  ["latest", "Mới nhất"],
+  ["photos", "Có ảnh"],
+  ["five", "5 sao"],
+] as const;
+
+async function loadCommunityAutomaticReviews(signal: AbortSignal) {
+  const list = await placesApi.places({ SortBy: "rating", PageIndex: 1, PageSize: 12 }, signal);
+  const places = list.items.filter((place) => place.status === 1 && !place.isDemo).slice(0, 6);
+  const groups = await loadAutomaticReviewGroups(places, signal);
+  return {
+    groups: groups.flatMap((result) =>
+      result.status === "fulfilled" && result.value ? [result.value] : [],
+    ),
+    failed: groups.some((result) => result.status === "rejected"),
+  };
+}
+
 export function CommunityPage() {
+  const [params, setParams] = useSearchParams();
+  const requestedFilter = params.get("loc");
+  const filter = requestedFilter === "photos" || requestedFilter === "five" ? requestedFilter : "latest";
+  const page = Math.min(positiveInt(params.get("trang")), 1_000_000);
+  const reviews = useResource(useCallback(
+    (signal) => reviewsApi.communityReviews(page, filter, signal),
+    [page, filter],
+  ), true);
+  const showAutomatic = page === 1 && filter !== "photos";
+  const automatic = useResource(useCallback(
+    (signal: AbortSignal) =>
+      showAutomatic ? loadCommunityAutomaticReviews(signal) : Promise.resolve(null),
+    [showAutomatic],
+  ));
+  const automaticCards = showAutomatic ? (automatic.data?.groups ?? []).flatMap(({ place, reviews }) => {
+    const review = reviews.filter((item) => filter !== "five" || item.rating === 5)
+      .sort((a, b) => b.rating - a.rating)[0];
+    return review ? [{ place, review }] : [];
+  }).slice(0, 3) : [];
+
+  const choosePage = (value: number) => {
+    setParams({ ...(filter !== "latest" && { loc: filter }), ...(value > 1 && { trang: String(value) }) });
+    document.getElementById("community-feed")?.scrollIntoView({ block: "start" });
+  };
+
   return (
     <div className="container page-space">
-      <header className="page-heading community-heading">
-        <span className="eyebrow">Làng mình, chuyện ăn uống</span>
-        <h1>
-          Ăn ngon hơn,
-          <br />
-          <em>khi cùng chia sẻ.</em>
-        </h1>
-        <p>
-          Một lời nhận xét chân thật là gợi ý cho người ghé quán sau bạn.
-        </p>
-        <Link to="/dia-diem" className="button primary">
-          Chọn quán để viết đánh giá
-          <Icon name="arrow" size={18} />
-        </Link>
+      <header className="participation-hero">
+        <div className="participation-hero-copy">
+          <h1>Cộng đồng</h1>
+          <p>Xem các đánh giá đã đăng và chia sẻ bữa ăn của bạn quanh Làng Đại học.</p>
+          <Link to="/dia-diem" className="button primary">
+            Chọn quán để đánh giá <Icon name="arrow" size={17} />
+          </Link>
+        </div>
+        <figure className="participation-hero-image">
+          <img src="/images/participation/community.jpg" alt="Ba bạn sinh viên chibi trò chuyện bên tô bún" width="1536" height="1024" />
+        </figure>
       </header>
-      <div
-        className="community-filter-preview"
-        aria-label="Các bộ lọc chưa tích hợp"
-      >
-        {[
-          "Mới nhất",
-          "Hữu ích nhất",
-          "Đánh giá 5 sao",
-          "Kèm hình ảnh",
-          "Đã xác thực SV",
-        ].map((tab) => (
-          <button key={tab} disabled title="Bộ lọc bảng tin chưa khả dụng">
-            {tab}
-          </button>
-        ))}
+      <div className="community-layout">
+        <section id="community-feed" aria-labelledby="community-feed-title">
+          <div className="community-feed-heading">
+            <h2 id="community-feed-title">Đánh giá từ cộng đồng</h2>
+            <div className="community-filters" role="group" aria-label="Lọc đánh giá">
+              {filters.map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={filter === key}
+                  onClick={() => setParams(key === "latest" ? {} : { loc: key })}
+                >{label}</button>
+              ))}
+            </div>
+          </div>
+          {reviews.loading ? (
+            <p className="loading-text" role="status">Đang tải đánh giá…</p>
+          ) : reviews.error ? (
+            <ErrorState error={reviews.error} onRetry={reviews.retry} />
+          ) : null}
+          {!!(reviews.data?.items.length || automaticCards.length) && (
+            <div className="review-list">
+              {reviews.data?.items.map((review) => (
+                <ReviewCard key={`${review.id}-${review.updatedAt}`} review={review} onChanged={reviews.retry} />
+              ))}
+              {automaticCards.map(({ place, review }) => (
+                <AutomaticReviewCard key={review.id} review={review} place={place} linkToPlace />
+              ))}
+            </div>
+          )}
+          {!reviews.loading && !reviews.error && !reviews.data?.items.length && !automaticCards.length &&
+            !(showAutomatic && (automatic.loading || automatic.error || automatic.data?.failed)) && (
+            <EmptyState
+              title="Chưa có đánh giá phù hợp"
+              description={page > 1 ? "Bạn có thể quay lại trang đầu để tiếp tục xem."
+                : "Thử bộ lọc khác hoặc ghé trang một quán để chia sẻ trải nghiệm của bạn."}
+            >
+              {(page > 1 || filter !== "latest") && (
+                <button className="button secondary" onClick={() => setParams({})}>Xem đánh giá mới nhất</button>
+              )}
+            </EmptyState>
+          )}
+          {showAutomatic && automatic.loading && <p className="loading-text" role="status">Đang tải đánh giá tự động…</p>}
+          {showAutomatic && (automatic.error || automatic.data?.failed) ? (
+            <button className="text-button" onClick={automatic.retry}>Thử tải lại đánh giá tự động</button>
+          ) : null}
+          <Pagination page={page} totalPages={reviews.data?.totalPages ?? 0} onChange={choosePage} />
+        </section>
+        <aside className="participation-aside" aria-labelledby="community-guidelines-title">
+          <Icon name="message" size={26} />
+          <h2 id="community-guidelines-title">Khi viết đánh giá</h2>
+          <ul>
+            <li>Kể về món bạn đã gọi, giá và trải nghiệm của bạn.</li>
+            <li>Góp ý cụ thể, lịch sự với quán và những người cùng chia sẻ.</li>
+            <li>Dùng ảnh bạn tự chụp và tránh để lộ thông tin riêng tư.</li>
+          </ul>
+          <Link to="/lien-he" className="text-button">Góp ý thông tin quán <Icon name="arrow" size={16} /></Link>
+        </aside>
       </div>
-      <Unavailable
-        title="Bảng tin cộng đồng đang chờ tích hợp"
-        description="Bảng tin tổng hợp, bình luận và lượt hữu ích chưa khả dụng. Bạn vẫn có thể đọc và chia sẻ đánh giá ở trang từng quán. Chưa có tính năng xác minh sinh viên."
-      />
-      <section className="community-guidelines">
-        <div>
-          <span className="guide-number">01</span>
-          <h2>Kể đúng trải nghiệm</h2>
-          <p>
-            Giá món, hương vị và điều bạn thích. Những chi tiết nhỏ giúp ích rất
-            nhiều.
-          </p>
-        </div>
-        <div>
-          <span className="guide-number">02</span>
-          <h2>Tôn trọng nhau</h2>
-          <p>
-            Góp ý cụ thể, lịch sự với người bán và những người cùng chia sẻ.
-          </p>
-        </div>
-        <div>
-          <span className="guide-number">03</span>
-          <h2>Ảnh từ bữa ăn thật</h2>
-          <p>Ưu tiên hình bạn tự chụp và tránh thông tin riêng tư trong ảnh.</p>
-        </div>
-      </section>
     </div>
   );
 }

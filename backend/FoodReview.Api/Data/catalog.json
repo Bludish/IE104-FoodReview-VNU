@@ -1,0 +1,1750 @@
+[
+  {
+    "slug": "moc-lan-quan-com-tho-mi-singapore",
+    "name": "Mộc Lan Quán – Cơm thố & Mì Singapore",
+    "description": "Món được nguồn ghi nhận gồm Cơm heo quay, Cơm gà, Cơm xá xíu.",
+    "address": "Đối diện ĐH Khoa học Tự nhiên, cơ sở Linh Trung",
+    "areaName": "Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "categorySlug": "com-trua-com-tam",
+    "priceMin": null,
+    "priceMax": null,
+    "openingHours": "10:00 – 20:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/moc-lan-quan-com-tho-mi-singapore.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Cơm heo quay",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Cơm gà",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Cơm xá xíu",
+        "price": null,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/restaurant-illustrations/com-ga.jpg"
+  },
+  {
+    "slug": "com-tam-ngo-quyen-nha-dieu-hanh",
+    "name": "Cơm Tấm Ngô Quyền – Nhà điều hành",
+    "description": "Món được nguồn ghi nhận gồm Cơm tấm sườn, Cơm gà.",
+    "address": "Đối diện Thư viện Trung tâm, gần Nhà điều hành ĐHQG",
+    "areaName": "Khu Tân Lập & Lân Cận",
+    "categorySlug": "com-trua-com-tam",
+    "priceMin": null,
+    "priceMax": null,
+    "openingHours": "10:00 – 20:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/restaurant-illustrations/com-ga.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Cơm tấm sườn",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Cơm gà",
+        "price": null,
+        "note": null
+      }
+    ]
+  },
+  {
+    "slug": "com-tam-ngoc-thai",
+    "name": "Cơm Tấm Ngọc Thái",
+    "description": "Món được nguồn ghi nhận gồm Cơm tấm.",
+    "address": "Cổng chui KTX Khu A, gần vòng xoay Quốc Tế",
+    "areaName": "KTX Khu A & Cổng KTX A",
+    "categorySlug": "com-trua-com-tam",
+    "priceMin": null,
+    "priceMax": null,
+    "openingHours": "Buổi trưa đến tối",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/com-tam-mua-rao.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Cơm tấm",
+        "price": null,
+        "note": null
+      }
+    ]
+  },
+  {
+    "slug": "bun-dau-box",
+    "name": "Bún Đậu Box",
+    "description": "Món được nguồn ghi nhận gồm Bún đậu mắm tôm.",
+    "address": "Đối diện Nhà Văn hóa Sinh viên, Làng Đại học",
+    "areaName": "Khu Chợ Đêm Làng Đại Học",
+    "categorySlug": "bun-pho-mi",
+    "priceMin": null,
+    "priceMax": null,
+    "openingHours": "08:00 – 21:30",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/restaurant-illustrations/bun-dau-mam-tom.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Bún đậu mắm tôm",
+        "price": null,
+        "note": null
+      }
+    ]
+  },
+  {
+    "slug": "lau-chay-tam-dieu-3",
+    "name": "Lẩu Chay Tâm Diệu 3",
+    "description": "Món được nguồn ghi nhận gồm Lẩu chay, Món chay gọi thêm.",
+    "address": "Đối diện Nhà Văn hóa Sinh viên, Làng Đại học",
+    "areaName": "Khu Chợ Đêm Làng Đại Học",
+    "categorySlug": "mon-chay",
+    "priceMin": null,
+    "priceMax": null,
+    "openingHours": "10:00 – 21:30",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/lau-chay-tam-dieu-3.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://ganlang.vn/cam-nang-dia-diem-lang-dai-hoc/",
+    "menuItems": [
+      {
+        "name": "Lẩu chay",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Món chay gọi thêm",
+        "price": null,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": null,
+    "photoSourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/"
+  },
+  {
+    "slug": "com-tam-khong-khoi-com-tam-long-xuyen",
+    "name": "Cơm Tấm Không Khói – Cơm Tấm Long Xuyên",
+    "description": "Món được nguồn ghi nhận gồm Cơm tấm Long Xuyên.",
+    "address": "Đối diện Nhà Văn hóa Sinh viên, Làng Đại học",
+    "areaName": "Khu Chợ Đêm Làng Đại Học",
+    "categorySlug": "com-trua-com-tam",
+    "priceMin": null,
+    "priceMax": null,
+    "openingHours": "08:00 – 22:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/com-tam-bep-soi.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Cơm tấm Long Xuyên",
+        "price": null,
+        "note": null
+      }
+    ]
+  },
+  {
+    "slug": "lau-ca-44",
+    "name": "Lẩu Cá 44",
+    "description": "Món được nguồn ghi nhận gồm Lẩu cá diêu hồng, Lẩu cá basa.",
+    "address": "Đối diện Nhà Văn hóa Sinh viên, Làng Đại học",
+    "areaName": "Khu Chợ Đêm Làng Đại Học",
+    "categorySlug": "lau-nuong-sinh-vien",
+    "priceMin": 100000,
+    "priceMax": 200000,
+    "openingHours": "09:15 – 22:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/lau-ca-44.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://saigondidau.vn/kham-pha-6-quan-an-gia-sinh-vien-lang-dai-hoc/",
+    "menuItems": [
+      {
+        "name": "Lẩu cá diêu hồng",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Lẩu cá basa",
+        "price": null,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": null
+  },
+  {
+    "slug": "banh-mi-ha-noi-cho-nhan-van",
+    "name": "Bánh Mì Hà Nội – Chợ Nhân Văn",
+    "description": "Món được nguồn ghi nhận gồm Bánh mì, Bánh bao, Bánh giò.",
+    "address": "Gần chợ Nhân Văn, đối diện Nhà Văn hóa Sinh viên",
+    "areaName": "Khu Chợ Đêm Làng Đại Học",
+    "categorySlug": "an-vat-xien-nuong",
+    "priceMin": null,
+    "priceMax": null,
+    "openingHours": "Buổi sáng đến tối",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/banh-mi-ha-noi-cho-nhan-van.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Bánh mì",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Bánh bao",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Bánh giò",
+        "price": null,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": null
+  },
+  {
+    "slug": "tiem-an-mlem-mlem",
+    "name": "Tiệm Ăn Mlem Mlem",
+    "description": "Món được nguồn ghi nhận gồm Xiên que, Lẩu ly.",
+    "address": "Đối diện Nhà Văn hóa Sinh viên, Làng Đại học",
+    "areaName": "Khu Chợ Đêm Làng Đại Học",
+    "categorySlug": "an-vat-xien-nuong",
+    "priceMin": null,
+    "priceMax": null,
+    "openingHours": "09:00 – 22:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/xien-gion-tan-me.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Xiên que",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Lẩu ly",
+        "price": null,
+        "note": null
+      }
+    ]
+  },
+  {
+    "slug": "combo-lan-anh-2",
+    "name": "Combo Lan Anh 2",
+    "description": "Món được nguồn ghi nhận gồm Lẩu cá, Xiên nướng, Bún Thái, Cơm tấm.",
+    "address": "Đối diện ĐH Khoa học Tự nhiên, cơ sở Linh Trung",
+    "areaName": "Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "categorySlug": "lau-nuong-sinh-vien",
+    "priceMin": null,
+    "priceMax": null,
+    "openingHours": "06:00 – 22:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/lau-noi-thiec.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Lẩu cá",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Xiên nướng",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Bún Thái",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Cơm tấm",
+        "price": null,
+        "note": null
+      }
+    ]
+  },
+  {
+    "slug": "hu-tieu-tu-nhien",
+    "name": "Hủ Tiếu Tự Nhiên",
+    "description": "Món được nguồn ghi nhận gồm Hủ tiếu, Bún, Bánh canh.",
+    "address": "Đối diện ĐH Khoa học Tự nhiên, cơ sở Linh Trung",
+    "areaName": "Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "categorySlug": "bun-pho-mi",
+    "priceMin": null,
+    "priceMax": null,
+    "openingHours": "Buổi tối",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/hu-tieu-tu-nhien.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Hủ tiếu",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Bún",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Bánh canh",
+        "price": null,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": null
+  },
+  {
+    "slug": "sinh-to-bao-phuong",
+    "name": "Sinh Tố Bảo Phương",
+    "description": "Món được nguồn ghi nhận gồm Sinh tố trái cây.",
+    "address": "Đối diện ĐH Khoa học Tự nhiên, cơ sở Linh Trung",
+    "areaName": "Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "categorySlug": "tra-sua-ca-phe",
+    "priceMin": null,
+    "priceMax": null,
+    "openingHours": "Cả ngày",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/sinh-to-bao-phuong.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Sinh tố trái cây",
+        "price": null,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": null
+  },
+  {
+    "slug": "pho-thien-an-lang-dai-hoc",
+    "name": "Phở Thiên Ân – Làng Đại học",
+    "description": "Món được nguồn ghi nhận gồm Phở nạm, Phở nạm bò viên, Bún bò nạm bò viên.",
+    "address": "Đường A2, gần ĐH Khoa học Tự nhiên",
+    "areaName": "Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "categorySlug": "bun-pho-mi",
+    "priceMin": 20000,
+    "priceMax": 25000,
+    "openingHours": "06:00 – 12:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/restaurant-illustrations/pho.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://www.foody.vn/ho-chi-minh/pho-thien-an-lang-dai-hoc",
+    "menuItems": [
+      {
+        "name": "Phở nạm",
+        "price": 20000,
+        "note": "Giá từng được nguồn công bố"
+      },
+      {
+        "name": "Phở nạm bò viên",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Bún bò nạm bò viên",
+        "price": 20000,
+        "note": "Giá từng được nguồn công bố"
+      }
+    ],
+    "photoSourceUrl": "https://www.foody.vn/ho-chi-minh/pho-thien-an-lang-dai-hoc"
+  },
+  {
+    "slug": "banh-mi-chao-co-phuong",
+    "name": "Bánh Mì Chảo Cô Phương",
+    "description": "Món được nguồn ghi nhận gồm Bánh mì chảo.",
+    "address": "Đối diện ĐH Khoa học Tự nhiên, cơ sở Linh Trung",
+    "areaName": "Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "categorySlug": "an-vat-xien-nuong",
+    "priceMin": null,
+    "priceMax": null,
+    "openingHours": "06:30 – 22:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/restaurant-illustrations/banh-mi-chao.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Bánh mì chảo",
+        "price": null,
+        "note": null
+      }
+    ]
+  },
+  {
+    "slug": "bun-cha-ha-noi-bun-dau-mam-tom",
+    "name": "Bún Chả Hà Nội – Bún Đậu Mắm Tôm",
+    "description": "Món được nguồn ghi nhận gồm Bún chả Hà Nội, Bún đậu mắm tôm.",
+    "address": "Đối diện ĐH Khoa học Tự nhiên, cơ sở Linh Trung",
+    "areaName": "Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "categorySlug": "bun-pho-mi",
+    "priceMin": null,
+    "priceMax": null,
+    "openingHours": null,
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/restaurant-illustrations/bun-cha.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Bún chả Hà Nội",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Bún đậu mắm tôm",
+        "price": null,
+        "note": null
+      }
+    ]
+  },
+  {
+    "slug": "lau-chay-huu-duyen-to-vinh-dien",
+    "name": "Lẩu Chay Hữu Duyên – Tô Vĩnh Diện",
+    "description": "Món được nguồn ghi nhận gồm Lẩu chay một người.",
+    "address": "767/6 Tô Vĩnh Diện, khu phố Tân Hòa, phường Đông Hòa",
+    "areaName": "KTX Khu B & Cổng KTX B",
+    "categorySlug": "mon-chay",
+    "priceMin": 39000,
+    "priceMax": 39000,
+    "openingHours": "09:15 – 21:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/lau-chay-tam-dieu-3.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://saigondidau.vn/kham-pha-6-quan-an-gia-sinh-vien-lang-dai-hoc/",
+    "menuItems": [
+      {
+        "name": "Lẩu chay một người",
+        "price": 39000,
+        "note": "Giá từng được nguồn công bố"
+      }
+    ],
+    "photoSourceUrl": "https://reviewamthuc.net/lau-chay-huu-duyen.html",
+    "previousAddress": "767/6 Tô Vĩnh Diện, Đông Hòa"
+  },
+  {
+    "slug": "lau-chay-hang-thien-vanh-dai-khu-a",
+    "name": "Lẩu Chay Hằng Thiện – Vành đai Khu A",
+    "description": "Món được nguồn ghi nhận gồm Lẩu chay, Buffet chay.",
+    "address": "68 Vành Đai, khu phố Tân Lập, phường Đông Hòa",
+    "areaName": "Trục Đường Vành Đai ĐHQG",
+    "categorySlug": "mon-chay",
+    "priceMin": 35000,
+    "priceMax": 40000,
+    "openingHours": null,
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-demo/vegetarian.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://dulichbinhduong.org.vn/du-lich/quan-lau-chay-hang-thien-quan-an-chay-noi-tieng-o-d-an/ct",
+    "menuItems": [
+      {
+        "name": "Lẩu chay",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Buffet chay",
+        "price": null,
+        "note": null
+      }
+    ],
+    "photoSourceUrl": "https://thanhnien.vn/quan-lau-chay-mien-phi-moi-tuan-mot-cai-ten-o-lang-dai-hoc-185230912173757381.htm",
+    "previousAddress": "Đường Vành đai, gần KTX Khu A",
+    "previousSourceUrl": "https://tuoitre.vn/tu-quan-via-he-den-buffet-chay-20260113080551961.htm"
+  },
+  {
+    "slug": "mi-cay-naga-lang-dai-hoc",
+    "name": "Mì Cay Naga – Làng Đại học",
+    "description": "Món được nguồn ghi nhận gồm Mì cay.",
+    "address": "Đối diện ĐH Khoa học Tự nhiên, cơ sở Linh Trung",
+    "areaName": "Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "categorySlug": "bun-pho-mi",
+    "priceMin": 30000,
+    "priceMax": 50000,
+    "openingHours": "09:00 – 21:00",
+    "latitude": 10.8749461,
+    "longitude": 106.7988693,
+    "coverImageUrl": "/images/catalog-demo/noodles.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://www.foody.vn/ho-chi-minh/mi-cay-naga-lang-dai-hoc",
+    "menuItems": [
+      {
+        "name": "Mì cay",
+        "price": null,
+        "note": null
+      }
+    ],
+    "photoSourceUrl": "https://www.foody.vn/ho-chi-minh/mi-cay-naga-lang-dai-hoc"
+  },
+  {
+    "slug": "can-tin-b4-ktx-dhqg",
+    "name": "Căn Tin B4 – KTX ĐHQG",
+    "description": "Món được nguồn ghi nhận gồm Bún riêu, Bún bò.",
+    "address": "Nhà B4, KTX Khu B ĐHQG",
+    "areaName": "KTX Khu B & Cổng KTX B",
+    "categorySlug": "bun-pho-mi",
+    "priceMin": 15000,
+    "priceMax": 20000,
+    "openingHours": "09:00 – 20:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/bun-rieu-mau-gach.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://www.foody.vn/ho-chi-minh/can-tin-b4-ky-tuc-xa-dai-hoc-quoc-gia-tp-hcm",
+    "menuItems": [
+      {
+        "name": "Bún riêu",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Bún bò",
+        "price": null,
+        "note": null
+      }
+    ],
+    "photoSourceUrl": "https://www.foody.vn/ho-chi-minh/can-tin-b4-ky-tuc-xa-dai-hoc-quoc-gia-tp-hcm"
+  },
+  {
+    "slug": "can-tin-truong-dai-hoc-quoc-te",
+    "name": "Căn Tin Trường Đại học Quốc tế",
+    "description": "Món được nguồn ghi nhận gồm Suất ăn trưa, Thức ăn sáng, Đồ uống.",
+    "address": "Tầng trệt Trường Đại học Quốc tế, ĐHQG TP.HCM, khu phố 6, Linh Trung",
+    "areaName": "Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "categorySlug": "com-trua-com-tam",
+    "priceMin": 10000,
+    "priceMax": 100000,
+    "openingHours": "07:00 – 17:00",
+    "latitude": 10.8776017,
+    "longitude": 106.8006565,
+    "coverImageUrl": "/images/catalog-food/com-nha-mam-nho.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://www.foody.vn/ho-chi-minh/can-tin-truong-dai-hoc-quoc-te",
+    "menuItems": [
+      {
+        "name": "Suất ăn trưa",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Thức ăn sáng",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Đồ uống",
+        "price": null,
+        "note": null
+      }
+    ],
+    "photoSourceUrl": "https://www.foody.vn/ho-chi-minh/can-tin-truong-dai-hoc-quoc-te",
+    "previousAddress": "Tầng trệt Trường Đại học Quốc tế, ĐHQG TP.HCM",
+    "previousSourceUrl": "https://www.youtube.com/watch?v=TGRQ9cFC02A"
+  },
+  {
+    "slug": "com-ga-thanh-tai-lang-dai-hoc",
+    "name": "Cơm Gà Thành Tài – Làng Đại học",
+    "description": "Quán cơm trên đường A2, có cơm gà xối mỡ và cơm tấm sườn nướng. Khoảng giá theo hồ sơ Foody.",
+    "address": "Đường A2, đối diện Trường Đại học Khoa học Tự nhiên",
+    "areaName": "Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "categorySlug": "com-trua-com-tam",
+    "priceMin": 15000,
+    "priceMax": 25000,
+    "openingHours": null,
+    "latitude": 10.8753844,
+    "longitude": 106.7993009,
+    "coverImageUrl": "/images/restaurant-illustrations/com-ga.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://www.foody.vn/ho-chi-minh/com-ga-thanh-tai",
+    "photoSourceUrl": "https://www.foody.vn/ho-chi-minh/com-ga-thanh-tai",
+    "menuItems": [
+      {
+        "name": "Cơm gà xối mỡ",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Cơm tấm sườn nướng",
+        "price": null,
+        "note": null
+      }
+    ]
+  },
+  {
+    "slug": "mai-an-1983-lang-dai-hoc",
+    "name": "Tiệm Cà Phê Mai An 1983 – Làng Đại học",
+    "description": "Chi nhánh Làng Đại học của Mai An 1983, phục vụ cà phê Việt trong không gian trang trí theo phong cách hoài cổ.",
+    "address": "71 Đường Ống Nước Thô, khu phố Tân Hòa, phường Đông Hòa",
+    "areaName": "KTX Khu B & Cổng KTX B",
+    "categorySlug": "tra-sua-ca-phe",
+    "priceMin": null,
+    "priceMax": null,
+    "openingHours": "07:00 – 23:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-demo/drinks.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://www.findglocal.com/VN/Di-An/444147952119183/Ti%E1%BB%87m-C%C3%A0-Ph%C3%AA-Mai-An-1983",
+    "photoSourceUrl": "https://www.facebook.com/tiemcapheMaian/",
+    "menuItems": [
+      {
+        "name": "Cà phê Việt",
+        "price": null,
+        "note": null
+      }
+    ]
+  },
+  {
+    "slug": "lau-bo-ha-lan-to-vinh-dien",
+    "name": "Lẩu Bò Hà Lan – Tô Vĩnh Diện",
+    "description": "Quán lẩu bò và bún bò ở khu vực KTX B. Khung giờ và khoảng giá tham khảo từ ShopeeFood.",
+    "address": "151 Tô Vĩnh Diện, phường Đông Hòa",
+    "areaName": "KTX Khu B & Cổng KTX B",
+    "categorySlug": "lau-nuong-sinh-vien",
+    "priceMin": 25000,
+    "priceMax": 500000,
+    "openingHours": "10:00 – 13:00, 16:00 – 22:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/lau-bep-ho-tieu.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://shopeefood.vn/binh-duong/lau-bo-ha-lan-to-vinh-dien",
+    "photoSourceUrl": "https://shopeefood.vn/binh-duong/lau-bo-ha-lan-to-vinh-dien",
+    "menuItems": [
+      {
+        "name": "Lẩu bò",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Bún bò",
+        "price": null,
+        "note": null
+      }
+    ]
+  },
+  {
+    "slug": "lau-chay-hoa-sen-to-vinh-dien",
+    "name": "Lẩu Chay Hoa Sen – Tô Vĩnh Diện",
+    "description": "Địa điểm bán lẩu chay ở khu vực KTX B. Khoảng giá tham khảo từ ShopeeFood.",
+    "address": "22/15 Tô Vĩnh Diện, phường Đông Hòa",
+    "areaName": "KTX Khu B & Cổng KTX B",
+    "categorySlug": "mon-chay",
+    "priceMin": 15000,
+    "priceMax": 80000,
+    "openingHours": null,
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/bep-chay-la-ma.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://shopeefood.vn/binh-duong/lau-chay-hoa-sen-to-vinh-dien",
+    "photoSourceUrl": "https://shopeefood.vn/binh-duong/lau-chay-hoa-sen-to-vinh-dien",
+    "menuItems": [
+      {
+        "name": "Lẩu chay",
+        "price": null,
+        "note": null
+      }
+    ]
+  },
+  {
+    "slug": "moc-lan-quan-cho-nhan-van",
+    "name": "Mộc Lan Quán – Chi nhánh Chợ Nhân Văn",
+    "description": "Chi nhánh ở Chợ Nhân Văn có các món cơm và bún. Giờ và món lấy từ bài ghi nhận của Gần Làng. Hãy xác nhận trước khi ghé.",
+    "address": "Chợ Nhân Văn, khu vực Nhà điều hành ĐHQG TP.HCM",
+    "areaName": "Khu Chợ Đêm Làng Đại Học",
+    "categorySlug": "com-trua-com-tam",
+    "priceMin": null,
+    "priceMax": null,
+    "openingHours": "06:00 – 13:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/com-tho-may-nau.jpg",
+    "isDemo": false,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "photoSourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Cơm heo quay",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Cơm gà",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Cơm xá xíu",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Bún thịt nướng",
+        "price": null,
+        "note": null
+      },
+      {
+        "name": "Bún chả",
+        "price": null,
+        "note": null
+      }
+    ]
+  },
+  {
+    "slug": "demo-com-tam-bep-soi",
+    "name": "Cơm Tấm Bếp Sỏi",
+    "description": "Suất cơm với món chính, rau và phần ăn kèm.",
+    "address": "Khu vực minh họa · KTX Khu A & Cổng KTX A",
+    "areaName": "KTX Khu A & Cổng KTX A",
+    "categorySlug": "com-trua-com-tam",
+    "priceMin": 32000,
+    "priceMax": 45000,
+    "openingHours": "06:30 – 14:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/com-tam-bep-soi.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://tuoitre.vn/me-met-voi-pho-am-thuc-online-cua-sinh-vien-lang-dai-hoc-tp-hcm-20241204010725064.htm",
+    "menuItems": [
+      {
+        "name": "Cơm sườn nướng sả",
+        "price": 32000,
+        "note": null
+      },
+      {
+        "name": "Cơm sườn ốp la",
+        "price": 39000,
+        "note": null
+      },
+      {
+        "name": "Cơm sườn bì chả",
+        "price": 45000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/rice.jpg"
+  },
+  {
+    "slug": "demo-com-ga-me-vang",
+    "name": "Cơm Gà Mẻ Vàng",
+    "description": "Suất cơm với món chính, rau và phần ăn kèm.",
+    "address": "Khu vực minh họa · KTX Khu B & Cổng KTX B",
+    "areaName": "KTX Khu B & Cổng KTX B",
+    "categorySlug": "com-trua-com-tam",
+    "priceMin": 35000,
+    "priceMax": 44000,
+    "openingHours": "10:00 – 20:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/com-ga-me-vang.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://tuoitre.vn/me-met-voi-pho-am-thuc-online-cua-sinh-vien-lang-dai-hoc-tp-hcm-20241204010725064.htm",
+    "menuItems": [
+      {
+        "name": "Cơm gà xối mỡ",
+        "price": 35000,
+        "note": null
+      },
+      {
+        "name": "Cơm gà sốt gừng",
+        "price": 39000,
+        "note": null
+      },
+      {
+        "name": "Cơm đùi gà mắm tỏi",
+        "price": 44000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/rice.jpg"
+  },
+  {
+    "slug": "demo-com-tho-may-nau",
+    "name": "Cơm Thố Mây Nâu",
+    "description": "Suất cơm với món chính, rau và phần ăn kèm.",
+    "address": "Khu vực minh họa · Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "areaName": "Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "categorySlug": "com-trua-com-tam",
+    "priceMin": 39000,
+    "priceMax": 49000,
+    "openingHours": "10:30 – 20:30",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/com-tho-may-nau.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://tuoitre.vn/me-met-voi-pho-am-thuc-online-cua-sinh-vien-lang-dai-hoc-tp-hcm-20241204010725064.htm",
+    "menuItems": [
+      {
+        "name": "Cơm thố xá xíu",
+        "price": 39000,
+        "note": null
+      },
+      {
+        "name": "Cơm thố gà nấm",
+        "price": 42000,
+        "note": null
+      },
+      {
+        "name": "Cơm thố bò tiêu đen",
+        "price": 49000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/rice.jpg"
+  },
+  {
+    "slug": "demo-com-nha-mam-nho",
+    "name": "Cơm Nhà Mâm Nhỏ",
+    "description": "Suất cơm với món chính, rau và phần ăn kèm.",
+    "address": "Khu vực minh họa · Trục Đường Vành Đai ĐHQG",
+    "areaName": "Trục Đường Vành Đai ĐHQG",
+    "categorySlug": "com-trua-com-tam",
+    "priceMin": 35000,
+    "priceMax": 39000,
+    "openingHours": "10:00 – 19:30",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/com-nha-mam-nho.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://tuoitre.vn/me-met-voi-pho-am-thuc-online-cua-sinh-vien-lang-dai-hoc-tp-hcm-20241204010725064.htm",
+    "menuItems": [
+      {
+        "name": "Cơm thịt kho trứng",
+        "price": 35000,
+        "note": null
+      },
+      {
+        "name": "Cơm cá kho thơm",
+        "price": 38000,
+        "note": null
+      },
+      {
+        "name": "Cơm gà rim sả",
+        "price": 39000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/rice.jpg"
+  },
+  {
+    "slug": "demo-com-tam-mua-rao",
+    "name": "Cơm Tấm Mưa Rào",
+    "description": "Suất cơm với món chính, rau và phần ăn kèm.",
+    "address": "Khu vực minh họa · Khu Chợ Đêm Làng Đại Học",
+    "areaName": "Khu Chợ Đêm Làng Đại Học",
+    "categorySlug": "com-trua-com-tam",
+    "priceMin": 29000,
+    "priceMax": 48000,
+    "openingHours": "07:00 – 20:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/com-tam-mua-rao.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://tuoitre.vn/me-met-voi-pho-am-thuc-online-cua-sinh-vien-lang-dai-hoc-tp-hcm-20241204010725064.htm",
+    "menuItems": [
+      {
+        "name": "Cơm bì chả",
+        "price": 29000,
+        "note": null
+      },
+      {
+        "name": "Cơm sườn mật ong",
+        "price": 37000,
+        "note": null
+      },
+      {
+        "name": "Cơm sườn chả trứng",
+        "price": 48000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/rice.jpg"
+  },
+  {
+    "slug": "demo-pho-chao-men-xanh",
+    "name": "Phở Chảo Men Xanh",
+    "description": "Quán món nước kiểu Việt, có các lựa chọn theo phần.",
+    "address": "Khu vực minh họa · Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "areaName": "Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "categorySlug": "bun-pho-mi",
+    "priceMin": 34000,
+    "priceMax": 49000,
+    "openingHours": "06:00 – 13:30",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/pho-chao-men-xanh.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://tuoitre.vn/me-met-voi-pho-am-thuc-online-cua-sinh-vien-lang-dai-hoc-tp-hcm-20241204010725064.htm",
+    "menuItems": [
+      {
+        "name": "Phở tái",
+        "price": 34000,
+        "note": null
+      },
+      {
+        "name": "Phở nạm",
+        "price": 39000,
+        "note": null
+      },
+      {
+        "name": "Phở tái nạm bò viên",
+        "price": 49000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/noodles.jpg"
+  },
+  {
+    "slug": "demo-bun-bo-bep-man",
+    "name": "Bún Bò Bếp Mận",
+    "description": "Quán món nước kiểu Việt, có các lựa chọn theo phần.",
+    "address": "Khu vực minh họa · KTX Khu A & Cổng KTX A",
+    "areaName": "KTX Khu A & Cổng KTX A",
+    "categorySlug": "bun-pho-mi",
+    "priceMin": 35000,
+    "priceMax": 46000,
+    "openingHours": "06:30 – 15:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/bun-bo-bep-man.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://tuoitre.vn/me-met-voi-pho-am-thuc-online-cua-sinh-vien-lang-dai-hoc-tp-hcm-20241204010725064.htm",
+    "menuItems": [
+      {
+        "name": "Bún bò nạm",
+        "price": 35000,
+        "note": null
+      },
+      {
+        "name": "Bún bò chả",
+        "price": 38000,
+        "note": null
+      },
+      {
+        "name": "Bún bò giò heo",
+        "price": 46000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/noodles.jpg"
+  },
+  {
+    "slug": "demo-hu-tieu-to-gom",
+    "name": "Hủ Tiếu Tô Gốm",
+    "description": "Quán món nước kiểu Việt, có các lựa chọn theo phần.",
+    "address": "Khu vực minh họa · Khu Tân Lập & Lân Cận",
+    "areaName": "Khu Tân Lập & Lân Cận",
+    "categorySlug": "bun-pho-mi",
+    "priceMin": 31000,
+    "priceMax": 45000,
+    "openingHours": "07:00 – 21:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/hu-tieu-to-gom.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://tuoitre.vn/me-met-voi-pho-am-thuc-online-cua-sinh-vien-lang-dai-hoc-tp-hcm-20241204010725064.htm",
+    "menuItems": [
+      {
+        "name": "Hủ tiếu thịt bằm",
+        "price": 31000,
+        "note": null
+      },
+      {
+        "name": "Hủ tiếu hoành thánh",
+        "price": 38000,
+        "note": null
+      },
+      {
+        "name": "Hủ tiếu Nam Vang khô",
+        "price": 45000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/noodles.jpg"
+  },
+  {
+    "slug": "demo-bun-rieu-mau-gach",
+    "name": "Bún Riêu Màu Gạch",
+    "description": "Quán món nước kiểu Việt, có các lựa chọn theo phần.",
+    "address": "Khu vực minh họa · KTX Khu B & Cổng KTX B",
+    "areaName": "KTX Khu B & Cổng KTX B",
+    "categorySlug": "bun-pho-mi",
+    "priceMin": 31000,
+    "priceMax": 44000,
+    "openingHours": "07:00 – 14:30",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/bun-rieu-mau-gach.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://tuoitre.vn/me-met-voi-pho-am-thuc-online-cua-sinh-vien-lang-dai-hoc-tp-hcm-20241204010725064.htm",
+    "menuItems": [
+      {
+        "name": "Bún riêu đậu",
+        "price": 31000,
+        "note": null
+      },
+      {
+        "name": "Bún riêu chả",
+        "price": 37000,
+        "note": null
+      },
+      {
+        "name": "Bún riêu đầy đủ",
+        "price": 44000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/noodles.jpg"
+  },
+  {
+    "slug": "demo-banh-canh-bo-may",
+    "name": "Bánh Canh Bờ Mây",
+    "description": "Quán món nước kiểu Việt, có các lựa chọn theo phần.",
+    "address": "Khu vực minh họa · Trục Đường Vành Đai ĐHQG",
+    "areaName": "Trục Đường Vành Đai ĐHQG",
+    "categorySlug": "bun-pho-mi",
+    "priceMin": 34000,
+    "priceMax": 47000,
+    "openingHours": "08:00 – 20:30",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/banh-canh-bo-may.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://tuoitre.vn/me-met-voi-pho-am-thuc-online-cua-sinh-vien-lang-dai-hoc-tp-hcm-20241204010725064.htm",
+    "menuItems": [
+      {
+        "name": "Bánh canh chả cá",
+        "price": 34000,
+        "note": null
+      },
+      {
+        "name": "Bánh canh giò heo",
+        "price": 42000,
+        "note": null
+      },
+      {
+        "name": "Bánh canh tôm thịt",
+        "price": 47000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/noodles.jpg"
+  },
+  {
+    "slug": "demo-banh-trang-mam-do",
+    "name": "Bánh Tráng Mâm Đỏ",
+    "description": "Quầy ăn vặt kiểu sinh viên, có món lẻ và phần chia nhóm.",
+    "address": "Khu vực minh họa · Khu Chợ Đêm Làng Đại Học",
+    "areaName": "Khu Chợ Đêm Làng Đại Học",
+    "categorySlug": "an-vat-xien-nuong",
+    "priceMin": 17000,
+    "priceMax": 28000,
+    "openingHours": "15:00 – 21:30",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/banh-trang-mam-do.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://tuoitre.vn/me-met-voi-pho-am-thuc-online-cua-sinh-vien-lang-dai-hoc-tp-hcm-20241204010725064.htm",
+    "menuItems": [
+      {
+        "name": "Bánh tráng nướng trứng",
+        "price": 17000,
+        "note": null
+      },
+      {
+        "name": "Bánh tráng cuốn bơ",
+        "price": 23000,
+        "note": null
+      },
+      {
+        "name": "Bánh tráng nướng phô mai",
+        "price": 28000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/snacks.jpg"
+  },
+  {
+    "slug": "demo-xien-que-bep-tach",
+    "name": "Xiên Que Bếp Tách",
+    "description": "Quầy ăn vặt kiểu sinh viên, có món lẻ và phần chia nhóm.",
+    "address": "Khu vực minh họa · KTX Khu B & Cổng KTX B",
+    "areaName": "KTX Khu B & Cổng KTX B",
+    "categorySlug": "an-vat-xien-nuong",
+    "priceMin": 10000,
+    "priceMax": 36000,
+    "openingHours": "16:00 – 22:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/xien-que-bep-tach.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://tuoitre.vn/me-met-voi-pho-am-thuc-online-cua-sinh-vien-lang-dai-hoc-tp-hcm-20241204010725064.htm",
+    "menuItems": [
+      {
+        "name": "Cá viên chiên",
+        "price": 10000,
+        "note": null
+      },
+      {
+        "name": "Xiên gà nướng sả",
+        "price": 15000,
+        "note": null
+      },
+      {
+        "name": "Mẹt xiên ba vị",
+        "price": 36000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/snacks.jpg"
+  },
+  {
+    "slug": "demo-met-vat-buoi-chieu",
+    "name": "Mẹt Vặt Buổi Chiều",
+    "description": "Quầy ăn vặt kiểu sinh viên, có món lẻ và phần chia nhóm.",
+    "address": "Khu vực minh họa · Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "areaName": "Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "categorySlug": "an-vat-xien-nuong",
+    "priceMin": 22000,
+    "priceMax": 49000,
+    "openingHours": "14:30 – 21:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/met-vat-buoi-chieu.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://tuoitre.vn/me-met-voi-pho-am-thuc-online-cua-sinh-vien-lang-dai-hoc-tp-hcm-20241204010725064.htm",
+    "menuItems": [
+      {
+        "name": "Khoai lang lắc",
+        "price": 22000,
+        "note": null
+      },
+      {
+        "name": "Bánh tráng nướng xúc xích",
+        "price": 26000,
+        "note": null
+      },
+      {
+        "name": "Mẹt đồ chiên nhỏ",
+        "price": 49000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/snacks.jpg"
+  },
+  {
+    "slug": "demo-banh-trang-ria-san",
+    "name": "Bánh Tráng Rìa Sân",
+    "description": "Quầy ăn vặt kiểu sinh viên, có món lẻ và phần chia nhóm.",
+    "address": "Khu vực minh họa · KTX Khu A & Cổng KTX A",
+    "areaName": "KTX Khu A & Cổng KTX A",
+    "categorySlug": "an-vat-xien-nuong",
+    "priceMin": 18000,
+    "priceMax": 25000,
+    "openingHours": "15:00 – 21:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/banh-trang-ria-san.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://tuoitre.vn/me-met-voi-pho-am-thuc-online-cua-sinh-vien-lang-dai-hoc-tp-hcm-20241204010725064.htm",
+    "menuItems": [
+      {
+        "name": "Bánh tráng nướng trứng cút",
+        "price": 18000,
+        "note": null
+      },
+      {
+        "name": "Bánh tráng trộn bò khô",
+        "price": 24000,
+        "note": null
+      },
+      {
+        "name": "Bánh tráng nướng tép",
+        "price": 25000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/snacks.jpg"
+  },
+  {
+    "slug": "demo-xien-gion-tan-me",
+    "name": "Xiên Giòn Tán Me",
+    "description": "Quầy ăn vặt kiểu sinh viên, có món lẻ và phần chia nhóm.",
+    "address": "Khu vực minh họa · Trục Đường Vành Đai ĐHQG",
+    "areaName": "Trục Đường Vành Đai ĐHQG",
+    "categorySlug": "an-vat-xien-nuong",
+    "priceMin": 14000,
+    "priceMax": 21000,
+    "openingHours": "16:00 – 21:30",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/xien-gion-tan-me.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://tuoitre.vn/me-met-voi-pho-am-thuc-online-cua-sinh-vien-lang-dai-hoc-tp-hcm-20241204010725064.htm",
+    "menuItems": [
+      {
+        "name": "Đậu hũ chiên sả",
+        "price": 14000,
+        "note": null
+      },
+      {
+        "name": "Cá viên sốt me",
+        "price": 19000,
+        "note": null
+      },
+      {
+        "name": "Xiên gà sốt me",
+        "price": 21000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/snacks.jpg"
+  },
+  {
+    "slug": "demo-tra-sua-hat-may",
+    "name": "Trà Sữa Hạt Mây",
+    "description": "Quầy trà sữa và trà trái cây phục vụ theo ly.",
+    "address": "Khu vực minh họa · KTX Khu A & Cổng KTX A",
+    "areaName": "KTX Khu A & Cổng KTX A",
+    "categorySlug": "tra-sua-ca-phe",
+    "priceMin": 25000,
+    "priceMax": 36000,
+    "openingHours": "09:00 – 21:30",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/tra-sua-hat-may.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Hồng trà sữa",
+        "price": 25000,
+        "note": null
+      },
+      {
+        "name": "Trà sữa trân châu đen",
+        "price": 31000,
+        "note": null
+      },
+      {
+        "name": "Trà sữa ô long pudding",
+        "price": 36000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/drinks.jpg"
+  },
+  {
+    "slug": "demo-tra-dao-mai-hien",
+    "name": "Trà Đào Mái Hiên",
+    "description": "Quầy trà sữa và trà trái cây phục vụ theo ly.",
+    "address": "Khu vực minh họa · Khu Chợ Đêm Làng Đại Học",
+    "areaName": "Khu Chợ Đêm Làng Đại Học",
+    "categorySlug": "tra-sua-ca-phe",
+    "priceMin": 26000,
+    "priceMax": 34000,
+    "openingHours": "09:30 – 22:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/tra-dao-mai-hien.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Trà đào",
+        "price": 26000,
+        "note": null
+      },
+      {
+        "name": "Trà đào cam sả",
+        "price": 32000,
+        "note": null
+      },
+      {
+        "name": "Trà vải hoa nhài",
+        "price": 34000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/drinks.jpg"
+  },
+  {
+    "slug": "demo-tra-sua-mam-nau",
+    "name": "Trà Sữa Mầm Nâu",
+    "description": "Quầy trà sữa và trà trái cây phục vụ theo ly.",
+    "address": "Khu vực minh họa · KTX Khu B & Cổng KTX B",
+    "areaName": "KTX Khu B & Cổng KTX B",
+    "categorySlug": "tra-sua-ca-phe",
+    "priceMin": 28000,
+    "priceMax": 34000,
+    "openingHours": "10:00 – 22:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/tra-sua-mam-nau.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Trà sữa gạo rang",
+        "price": 28000,
+        "note": null
+      },
+      {
+        "name": "Ô long sữa trân châu",
+        "price": 34000,
+        "note": null
+      },
+      {
+        "name": "Trà đào dầm",
+        "price": 33000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/drinks.jpg"
+  },
+  {
+    "slug": "demo-tra-mat-bau-cua",
+    "name": "Trà Mát Bậu Cửa",
+    "description": "Quầy trà sữa và trà trái cây phục vụ theo ly.",
+    "address": "Khu vực minh họa · Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "areaName": "Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "categorySlug": "tra-sua-ca-phe",
+    "priceMin": 19000,
+    "priceMax": 30000,
+    "openingHours": "08:30 – 21:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/tra-mat-bau-cua.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Trà tắc mật ong",
+        "price": 19000,
+        "note": null
+      },
+      {
+        "name": "Trà đào chanh vàng",
+        "price": 30000,
+        "note": null
+      },
+      {
+        "name": "Trà sữa hồng trà",
+        "price": 28000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/drinks.jpg"
+  },
+  {
+    "slug": "demo-coc-tra-gio-tan-hoc",
+    "name": "Cốc Trà Giờ Tan Học",
+    "description": "Quầy trà sữa và trà trái cây phục vụ theo ly.",
+    "address": "Khu vực minh họa · Khu Tân Lập & Lân Cận",
+    "areaName": "Khu Tân Lập & Lân Cận",
+    "categorySlug": "tra-sua-ca-phe",
+    "priceMin": 29000,
+    "priceMax": 38000,
+    "openingHours": "11:00 – 21:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/coc-tra-gio-tan-hoc.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://ganlang.vn/danh-sach-quan-an-uong-lang-dai-hoc-da-mo-cua-phuc-vu-sinh-vien/",
+    "menuItems": [
+      {
+        "name": "Trà đào thạch dừa",
+        "price": 29000,
+        "note": null
+      },
+      {
+        "name": "Trà sữa đường nâu",
+        "price": 35000,
+        "note": null
+      },
+      {
+        "name": "Ô long kem sữa",
+        "price": 38000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/drinks.jpg"
+  },
+  {
+    "slug": "demo-lau-ga-mui-sa",
+    "name": "Lẩu Gà Mùi Sả",
+    "description": "Lẩu kiểu quán sinh viên, có món gọi thêm cho bàn nhóm.",
+    "address": "Khu vực minh họa · Trục Đường Vành Đai ĐHQG",
+    "areaName": "Trục Đường Vành Đai ĐHQG",
+    "categorySlug": "lau-nuong-sinh-vien",
+    "priceMin": 26000,
+    "priceMax": 235000,
+    "openingHours": "16:00 – 22:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/lau-ga-mui-sa.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://saigondidau.vn/kham-pha-6-quan-an-gia-sinh-vien-lang-dai-hoc/",
+    "menuItems": [
+      {
+        "name": "Rau nấm thêm",
+        "price": 26000,
+        "note": null
+      },
+      {
+        "name": "Lẩu gà sả phần nhỏ",
+        "price": 159000,
+        "note": null
+      },
+      {
+        "name": "Lẩu gà sả phần lớn",
+        "price": 235000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/hotpot.jpg"
+  },
+  {
+    "slug": "demo-lau-noi-thiec",
+    "name": "Lẩu Nồi Thiếc",
+    "description": "Lẩu kiểu quán sinh viên, có món gọi thêm cho bàn nhóm.",
+    "address": "Khu vực minh họa · KTX Khu B & Cổng KTX B",
+    "areaName": "KTX Khu B & Cổng KTX B",
+    "categorySlug": "lau-nuong-sinh-vien",
+    "priceMin": 32000,
+    "priceMax": 179000,
+    "openingHours": "15:00 – 22:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/lau-noi-thiec.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://saigondidau.vn/kham-pha-6-quan-an-gia-sinh-vien-lang-dai-hoc/",
+    "menuItems": [
+      {
+        "name": "Đĩa nấm thập cẩm",
+        "price": 32000,
+        "note": null
+      },
+      {
+        "name": "Lẩu gà sả gừng",
+        "price": 169000,
+        "note": null
+      },
+      {
+        "name": "Lẩu gà chua cay",
+        "price": 179000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/hotpot.jpg"
+  },
+  {
+    "slug": "demo-lau-ga-bep-rom",
+    "name": "Lẩu Gà Bếp Rơm",
+    "description": "Lẩu kiểu quán sinh viên, có món gọi thêm cho bàn nhóm.",
+    "address": "Khu vực minh họa · Khu Tân Lập & Lân Cận",
+    "areaName": "Khu Tân Lập & Lân Cận",
+    "categorySlug": "lau-nuong-sinh-vien",
+    "priceMin": 29000,
+    "priceMax": 239000,
+    "openingHours": "16:00 – 22:30",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/lau-ga-bep-rom.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://saigondidau.vn/kham-pha-6-quan-an-gia-sinh-vien-lang-dai-hoc/",
+    "menuItems": [
+      {
+        "name": "Nấm và rau thêm",
+        "price": 29000,
+        "note": null
+      },
+      {
+        "name": "Lẩu gà lá é nhỏ",
+        "price": 169000,
+        "note": null
+      },
+      {
+        "name": "Lẩu gà lá é lớn",
+        "price": 239000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/hotpot.jpg"
+  },
+  {
+    "slug": "demo-lau-ga-rau-ro",
+    "name": "Lẩu Gà Rau Rổ",
+    "description": "Lẩu kiểu quán sinh viên, có món gọi thêm cho bàn nhóm.",
+    "address": "Khu vực minh họa · Khu Chợ Đêm Làng Đại Học",
+    "areaName": "Khu Chợ Đêm Làng Đại Học",
+    "categorySlug": "lau-nuong-sinh-vien",
+    "priceMin": 20000,
+    "priceMax": 189000,
+    "openingHours": "15:30 – 22:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/lau-ga-rau-ro.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://saigondidau.vn/kham-pha-6-quan-an-gia-sinh-vien-lang-dai-hoc/",
+    "menuItems": [
+      {
+        "name": "Đậu hũ thêm",
+        "price": 20000,
+        "note": null
+      },
+      {
+        "name": "Lẩu gà nấm gừng",
+        "price": 169000,
+        "note": null
+      },
+      {
+        "name": "Lẩu gà lá chanh",
+        "price": 189000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/hotpot.jpg"
+  },
+  {
+    "slug": "demo-lau-bep-ho-tieu",
+    "name": "Lẩu Bếp Hồ Tiêu",
+    "description": "Lẩu kiểu quán sinh viên, có món gọi thêm cho bàn nhóm.",
+    "address": "Khu vực minh họa · KTX Khu A & Cổng KTX A",
+    "areaName": "KTX Khu A & Cổng KTX A",
+    "categorySlug": "lau-nuong-sinh-vien",
+    "priceMin": 29000,
+    "priceMax": 179000,
+    "openingHours": "16:00 – 21:30",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/lau-bep-ho-tieu.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://saigondidau.vn/kham-pha-6-quan-an-gia-sinh-vien-lang-dai-hoc/",
+    "menuItems": [
+      {
+        "name": "Bún và rau thêm",
+        "price": 29000,
+        "note": null
+      },
+      {
+        "name": "Lẩu gà tiêu xanh",
+        "price": 169000,
+        "note": null
+      },
+      {
+        "name": "Lẩu gà sả ớt",
+        "price": 179000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/hotpot.jpg"
+  },
+  {
+    "slug": "demo-com-chay-hat-lanh",
+    "name": "Cơm Chay Hạt Lành",
+    "description": "Suất cơm chay với rau, đậu hũ hoặc nấm.",
+    "address": "Khu vực minh họa · KTX Khu B & Cổng KTX B",
+    "areaName": "KTX Khu B & Cổng KTX B",
+    "categorySlug": "mon-chay",
+    "priceMin": 28000,
+    "priceMax": 37000,
+    "openingHours": "08:00 – 19:30",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/com-chay-hat-lanh.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://sgtt.thesaigontimes.vn/nhon-nhip-pho-lau-chay-o-lang-dai-hoc-thu-duc-gia-phan-an-tu-35-000-dong/",
+    "menuItems": [
+      {
+        "name": "Cơm đậu hũ sả",
+        "price": 28000,
+        "note": null
+      },
+      {
+        "name": "Cơm nấm kho gừng",
+        "price": 33000,
+        "note": null
+      },
+      {
+        "name": "Cơm chay ba món",
+        "price": 37000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/vegetarian.jpg"
+  },
+  {
+    "slug": "demo-bep-chay-la-ma",
+    "name": "Bếp Chay Lá Mạ",
+    "description": "Suất cơm chay với rau, đậu hũ hoặc nấm.",
+    "address": "Khu vực minh họa · Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "areaName": "Dốc ĐH Quốc Tế & ĐH Tự Nhiên",
+    "categorySlug": "mon-chay",
+    "priceMin": 31000,
+    "priceMax": 38000,
+    "openingHours": "09:00 – 20:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/bep-chay-la-ma.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://sgtt.thesaigontimes.vn/nhon-nhip-pho-lau-chay-o-lang-dai-hoc-thu-duc-gia-phan-an-tu-35-000-dong/",
+    "menuItems": [
+      {
+        "name": "Cơm đậu hũ kho nấm",
+        "price": 31000,
+        "note": null
+      },
+      {
+        "name": "Cơm đậu hũ sốt mè",
+        "price": 33000,
+        "note": null
+      },
+      {
+        "name": "Cơm chay đủ rau",
+        "price": 38000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/vegetarian.jpg"
+  },
+  {
+    "slug": "demo-com-chay-mam-hien",
+    "name": "Cơm Chay Mâm Hiên",
+    "description": "Suất cơm chay với rau, đậu hũ hoặc nấm.",
+    "address": "Khu vực minh họa · KTX Khu A & Cổng KTX A",
+    "areaName": "KTX Khu A & Cổng KTX A",
+    "categorySlug": "mon-chay",
+    "priceMin": 29000,
+    "priceMax": 35000,
+    "openingHours": "09:30 – 19:30",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/com-chay-mam-hien.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://sgtt.thesaigontimes.vn/nhon-nhip-pho-lau-chay-o-lang-dai-hoc-thu-duc-gia-phan-an-tu-35-000-dong/",
+    "menuItems": [
+      {
+        "name": "Cơm đậu hũ sả ớt",
+        "price": 29000,
+        "note": null
+      },
+      {
+        "name": "Cơm cà tím kho",
+        "price": 32000,
+        "note": null
+      },
+      {
+        "name": "Cơm nấm xào rau củ",
+        "price": 35000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/vegetarian.jpg"
+  },
+  {
+    "slug": "demo-chay-nam-nang",
+    "name": "Chay Nấm Nắng",
+    "description": "Suất cơm chay với rau, đậu hũ hoặc nấm.",
+    "address": "Khu vực minh họa · Khu Chợ Đêm Làng Đại Học",
+    "areaName": "Khu Chợ Đêm Làng Đại Học",
+    "categorySlug": "mon-chay",
+    "priceMin": 32000,
+    "priceMax": 40000,
+    "openingHours": "10:30 – 20:30",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/chay-nam-nang.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://sgtt.thesaigontimes.vn/nhon-nhip-pho-lau-chay-o-lang-dai-hoc-thu-duc-gia-phan-an-tu-35-000-dong/",
+    "menuItems": [
+      {
+        "name": "Cơm đậu hũ sốt nấm",
+        "price": 32000,
+        "note": null
+      },
+      {
+        "name": "Cơm nấm đùi gà",
+        "price": 35000,
+        "note": null
+      },
+      {
+        "name": "Cơm chay kèm canh rau",
+        "price": 40000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/vegetarian.jpg"
+  },
+  {
+    "slug": "demo-com-chay-bep-mua",
+    "name": "Cơm Chay Bếp Mùa",
+    "description": "Suất cơm chay với rau, đậu hũ hoặc nấm.",
+    "address": "Khu vực minh họa · Khu Tân Lập & Lân Cận",
+    "areaName": "Khu Tân Lập & Lân Cận",
+    "categorySlug": "mon-chay",
+    "priceMin": 30000,
+    "priceMax": 39000,
+    "openingHours": "09:00 – 20:00",
+    "latitude": null,
+    "longitude": null,
+    "coverImageUrl": "/images/catalog-food/com-chay-bep-mua.jpg",
+    "isDemo": true,
+    "sourceUrl": "https://sgtt.thesaigontimes.vn/nhon-nhip-pho-lau-chay-o-lang-dai-hoc-thu-duc-gia-phan-an-tu-35-000-dong/",
+    "menuItems": [
+      {
+        "name": "Cơm đậu hũ kho sả",
+        "price": 30000,
+        "note": null
+      },
+      {
+        "name": "Cơm nấm kho tiêu",
+        "price": 34000,
+        "note": null
+      },
+      {
+        "name": "Cơm rau củ ba màu",
+        "price": 39000,
+        "note": null
+      }
+    ],
+    "previousCoverImageUrl": "/images/catalog-demo/vegetarian.jpg"
+  }
+]

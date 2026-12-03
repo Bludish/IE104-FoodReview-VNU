@@ -45,6 +45,8 @@ public class PlaceSummaryDto
     public double? Longitude { get; set; }
     public double? DistanceKm { get; set; }
     public string? GoogleMapsUrl { get; set; }
+    public bool IsDemo { get; set; }
+    public string? SourceUrl { get; set; }
 
     public PlaceSummaryDto() { }
     public PlaceSummaryDto(int id, string name, string slug, string? description, string address, int areaId, string areaName, int categoryId, string categoryName, decimal priceMin, decimal priceMax, string openingHours, string? coverImageUrl, double averageRating, int reviewCount, PlaceStatus status)
@@ -81,6 +83,9 @@ public class PlaceDetailDto
     public List<MenuItemDto> MenuItems { get; set; } = new();
     public List<ReviewDto> RecentReviews { get; set; } = new();
     public bool IsFavorite { get; set; }
+    public bool IsDemo { get; set; }
+    public string? SourceUrl { get; set; }
+    public string? PhotoSourceUrl { get; set; }
     public double? DistanceKm { get; set; }
     public string? GoogleMapsUrl { get; set; }
 

@@ -73,7 +73,7 @@ IE104-FoodReview-VNU/
 │       ├── appsettings.json
 │       ├── Dockerfile
 │       ├── FoodReview.Api.csproj
-│       ├── FoodReview.Api.http
+│       ├── FoodReview.Api.http  # Yêu cầu mẫu kiểm tra API quán và bộ lọc
 │       └── Program.cs
 ├── data/
 │   └── source/  # Dữ liệu thu thập phục vụ đối chiếu
@@ -81,7 +81,6 @@ IE104-FoodReview-VNU/
 ├── docs/  # Đặc tả, hướng dẫn kỹ thuật và schema PostgreSQL
 │   ├── ARCHITECTURE-SPINE.md
 │   ├── DATA_COLLECTION_GUIDE.md
-│   ├── FRONTEND_TASK
 │   ├── prd.md
 │   ├── PROJECT-STRUCTURE.md  # Cây thư mục và hướng dẫn tìm mã
 │   ├── schema.sql  # Cấu trúc PostgreSQL và các thay đổi hiện có
@@ -90,8 +89,7 @@ IE104-FoodReview-VNU/
 │   ├── docs/  # Đặc tả, hướng dẫn kỹ thuật và schema PostgreSQL
 │   │   └── assets/
 │   │       └── foodie-review-symbol.png
-│   ├── legacy/  # Bản giao diện gốc và dấu kiểm đối chiếu
-│   │   ├── baseline.json
+│   ├── legacy/  # Bản giao diện gốc để đối chiếu
 │   │   └── code.original.html
 │   ├── public/
 │   │   ├── images/
@@ -264,8 +262,7 @@ IE104-FoodReview-VNU/
 ├── docker-compose.yml  # Chạy PostgreSQL và API
 ├── GEMINI.md
 ├── PRD_Website_Review_Thuc_Pham_Lang_Dai_Hoc.pdf
-├── README.md
-└── todo-backend-core.md
+└── README.md
 ```
 
 ## Tìm đúng file khi sửa

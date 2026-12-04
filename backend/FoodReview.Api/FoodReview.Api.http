@@ -1,6 +1,17 @@
-@FoodReview.Api_HostAddress = http://localhost:5114
+@FoodReview.Api_HostAddress = http://127.0.0.1:5057
 
-GET {{FoodReview.Api_HostAddress}}/weatherforecast/
+### Danh sách quán
+GET {{FoodReview.Api_HostAddress}}/api/places?PageSize=6
+Accept: application/json
+
+### Quán từ 4 sao có thông tin giá
+GET {{FoodReview.Api_HostAddress}}/api/places?MinRating=4&HasKnownPrice=true&SortOrders=rating&SortOrders=price_asc
+Accept: application/json
+
+### Khu vực và danh mục dùng trong bộ lọc
+GET {{FoodReview.Api_HostAddress}}/api/areas
 Accept: application/json
 
 ###
+GET {{FoodReview.Api_HostAddress}}/api/categories
+Accept: application/json

@@ -14,7 +14,7 @@ Mở địa chỉ Vite in trong terminal, mặc định `http://127.0.0.1:5173`.
 
 Vite mặc định chuyển `/api` đến Docker tại `http://127.0.0.1:5057`. Khi chạy backend bằng `dotnet run`, đặt `API_PROXY_TARGET=http://127.0.0.1:5114` trong `.env.local` rồi khởi động lại Vite. Xem [hướng dẫn chạy toàn dự án](../README.md#chạy-dự-án).
 
-Frontend hiển thị lỗi kết nối cùng nút thử lại khi API chưa sẵn sàng; không chuyển sang dữ liệu quán giả. Ảnh trong hero chỉ là ảnh minh họa ẩm thực đã được dùng trong bản Stitch, không phải thông tin của một quán cụ thể.
+Frontend hiển thị lỗi kết nối cùng nút thử lại khi API chưa sẵn sàng; không chuyển sang dữ liệu quán giả. Ảnh tô bún chibi trên trang chủ minh họa chủ đề ẩm thực.
 
 ## Phạm vi đã triển khai
 
@@ -29,7 +29,7 @@ Frontend hiển thị lỗi kết nối cùng nút thử lại khi API chưa s�
 
 ## Hiệu ứng 3D
 
-Không dùng Three.js/GSAP hoặc thư viện animation. Hook `useTilt` giới hạn góc nghiêng thẻ ở 4°, hero ở 5°, ảnh chi tiết ở 2°; chỉ bật với con trỏ chính xác và hover. Chỉ đo bố cục khi pointer đi vào, cập nhật bằng `requestAnimationFrame`, hủy frame khi rời/unmount. Ảnh hero, nhãn và nội dung thẻ có lớp `translateZ` cùng bóng tạo chiều sâu. Mobile giữ chiều sâu thị giác bằng lớp ảnh/bóng và phản hồi nút; không nghiêng theo thao tác chạm để tránh cản cuộn trang. `prefers-reduced-motion` tắt các chuyển động không thiết yếu và giữ nội dung hiển thị.
+Không dùng Three.js/GSAP hoặc thư viện animation. Hook `useTilt` hỗ trợ hiệu ứng với con trỏ chính xác ở các thành phần có bật hiệu ứng. Hình tô bún có hoạt ảnh ngắn khi mở trang. Chỉ đo bố cục khi pointer đi vào, cập nhật bằng `requestAnimationFrame`, hủy frame khi rời/unmount. Ảnh hero, nhãn và nội dung thẻ có lớp `translateZ` cùng bóng tạo chiều sâu. Mobile giữ chiều sâu thị giác bằng lớp ảnh/bóng và phản hồi nút; không nghiêng theo thao tác chạm để tránh cản cuộn trang. `prefers-reduced-motion` tắt các chuyển động không thiết yếu và giữ nội dung hiển thị.
 
 ## Hợp đồng API
 
@@ -57,21 +57,11 @@ Danh sách quán sử dụng `Search`, `AreaIds`, `CategoryIds`, `MinPrice`, `Ma
 - `VITE_GOOGLE_MAPS_EMBED_API_KEY` chỉ dùng để nhúng bản đồ trong trang chi tiết; link directions từ tọa độ không yêu cầu key. Key nhúng là public nên cần giới hạn website/referrer và API trong Google Cloud.
 - Backend lưu tọa độ latitude/longitude trên quán rồi dựng Maps URL từ tọa độ khi trả response; database không lưu một trường URL Maps riêng.
 
-## Những phần chưa thể tích hợp
+## Tính năng và giới hạn hiện tại
 
-Giữ màn hình và thể hiện trạng thái chưa khả dụng, không hiển thị số liệu giả hay báo đã gửi thành công:
-
-- Lượt hữu ích, bình luận dưới review, xác minh sinh viên.
-- Lịch sử báo cáo của người dùng.
-- Bản đồ khám phá nhiều ghim: trang khám phá hiện chưa có bản đồ tương tác; trang chi tiết có link chỉ đường, còn bản đồ nhúng tùy chọn theo API key.
-
-Các vấn đề Backend đã phát hiện và chỉ báo cáo:
-
-1. `PlaceService.GetPlacesAsync`: count query không áp dụng `MinRating` dù truy vấn items áp dụng HAVING. Chưa đưa bộ lọc MinRating vào UI.
-2. `PlaceService.GetPlaceDetailAsync`: chưa giới hạn Published. Frontend không render chi tiết Draft/Hidden, nhưng đây không thay thế kiểm soát truy cập tại Backend.
-3. `recentReviews` trong response chi tiết hiện không giới hạn, truy vấn ảnh theo từng review. Frontend sử dụng API review phân trang để trình bày nhưng không thể tự giảm payload của response chi tiết.
-4. Review mới hiện được Published ngay. Thông báo Frontend dựa trên status response, không mặc định nói đang chờ kiểm duyệt.
-5. Upload ảnh và ghi review là hai bước không có transaction chung/API xóa upload cho người dùng; nếu bỏ dở có thể còn file chưa gắn vào review. Frontend tái sử dụng URL đã upload thành công khi retry, không tự xóa file máy chủ.
+- Bài đánh giá có biểu cảm, phản hồi và báo cáo. Trang cá nhân có lịch sử báo cáo. Trang quản trị nằm tại `/quan-tri`.
+- Trang Địa điểm có sơ đồ minh họa khu vực. Trang chi tiết có link chỉ đường và hỗ trợ bản đồ nhúng khi cấu hình API key.
+- Upload ảnh và gửi đánh giá là hai yêu cầu riêng. Khi gửi đánh giá lỗi, form dùng lại URL ảnh đã tải lên để tránh tải trùng.
 
 ## Kiểm thử
 
@@ -86,12 +76,8 @@ npx.cmd playwright test
 - Ảnh QA và trace lỗi được ghi trong `test-results/` và không đưa vào Git. Dữ liệu fixture trong `tests/` không được import vào ứng dụng.
 - Kiểm thử với Backend thật cần dịch vụ sẵn sàng và dữ liệu/tài khoản kiểm thử do người phụ trách cung cấp. Kết quả fixture không được coi là đã xác nhận Backend/database thực tế.
 
-## Bảo toàn nguồn và triển khai
+## Triển khai
 
-Kết quả kiểm chứng ngày 18/11/2026: build TypeScript/Vite thành công; 13 kiểm thử Vitest và 6 kiểm thử Edge headless đều qua. Đã kiểm tra responsive ở 390/768/1440px, upload ảnh, cảnh báo bản nháp, 3D và reduced motion. SHA-256 xác nhận bản Stitch gốc, bản sao lưu và 43 file Backend giữ nguyên. Không thấy API lắng nghe tại các cổng cấu hình 5000/5114/7158 ở thời điểm kiểm tra, nên chưa xác nhận luồng end-to-end với Backend/database thực tế.
-
-`code.html` giữ nguyên; bản sao nằm tại `legacy/code.original.html`. `legacy/baseline.json` lưu SHA-256 bản Stitch và các file Backend để đối chiếu không thay đổi. Các chỉnh sửa, dependency và output build đều nằm trong `frontend/`.
+Bản giao diện Stitch gốc được lưu tại [legacy/code.original.html](legacy/code.original.html) để đối chiếu thiết kế.
 
 Triển khai nội dung `dist/` trên static host có SPA fallback về `index.html` để link trực tiếp hoạt động. Nếu gọi API khác origin, đặt `VITE_API_BASE_URL=https://your-api.example/api` trước build và dùng HTTPS phù hợp. Vite proxy chỉ dùng trong phát triển, không tự đi theo bản build. Không thay đổi cấu hình Backend để host Frontend.
-
-Frontend Skills đã tham chiếu: Frontend Design, Vercel React Best Practices và MengTo Animation Systems; kết hợp với bản phân tích UI/UX đã duyệt. Không cài Python hoặc sửa các skill của dự án.

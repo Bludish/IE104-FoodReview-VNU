@@ -26,6 +26,12 @@
   padding: 6px; border: 1px solid #d8decd; border-radius: 14px;
   box-shadow: 0 14px 35px #183b3020; background: #fff;
 }
+.select-control[data-inline="true"] .select-options {
+  position: relative;
+  inset: auto;
+  margin-top: 6px;
+  box-shadow: none;
+}
 .select-option {
   display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 9px 10px;
   border: 1px solid transparent; border-radius: 9px;
@@ -33,15 +39,13 @@
 }
 .select-option[data-active="true"] { background: #f1f5eb; border-color: #d8e2cb; }
 .select-option[aria-selected="true"] { color: #183b30; background: #e7efdd; border-color: #a4b891; }
+.select-option[aria-selected="true"][data-active="true"] { border-color: #647e55; }
 .select-check {
   display: inline-grid; place-items: center; flex-shrink: 0;
   width: 18px; height: 18px; border: 1px solid #a4b296; border-radius: 5px;
   font-size: 12px; font-weight: 700; color: #fcfaf6;
 }
 .select-option[aria-selected="true"] .select-check { background: #183b30; border-color: #183b30; }
-.sort-select .select-control { width: 230px; }
-.sort-select .select-trigger, .sort-select .select-option { font-size: 11px; }
 @media (max-width: 600px) {
-  .sort-select .select-control { flex: 1; width: auto; max-width: 100%; }
   .field .select-trigger, .field .select-option { font-size: 16px; }
 }

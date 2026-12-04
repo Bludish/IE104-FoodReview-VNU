@@ -60,7 +60,7 @@ export function CommunityPage() {
       <header className="participation-hero">
         <div className="participation-hero-copy">
           <h1>Cộng đồng</h1>
-          <p>Xem các đánh giá đã đăng và chia sẻ bữa ăn của bạn quanh Làng Đại học.</p>
+          <p>Xem bài do người dùng đăng, đánh giá tự động có gắn nhãn và chia sẻ bữa ăn của bạn quanh Làng Đại học.</p>
           <Link to="/dia-diem" className="button primary">
             Chọn quán để đánh giá <Icon name="arrow" size={17} />
           </Link>

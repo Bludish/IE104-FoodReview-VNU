@@ -10,10 +10,10 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { readFilters, placeQuery } from "../src/features/places/usePlaceFilters";
+import { readFilters, placeQuery, updateSortOrders } from "../src/features/places/usePlaceFilters";
 import { pageWindow, Pagination } from "../src/shared/ui/Pagination";
 import { useResource } from "../src/shared/hooks/useResource";
-import { ApiError, request, setAccessToken } from "../src/shared/api/http";
+import { ApiError, query, request, setAccessToken } from "../src/shared/api/http";
 import { reviewsApi } from "../src/features/reviews/reviewsApi";
 import { uploadApi } from "../src/shared/api/uploadApi";
 import { validateImage, safeExternalUrl, safeReturnTo } from "../src/shared/format";
@@ -57,17 +57,29 @@ describe("URL filters and pagination regression", () => {
     );
     expect(placeQuery(filters)).toMatchObject({
       Search: "cơm",
-      AreaId: "2",
+      AreaIds: ["2"],
       MinPrice: 30000,
       MaxPrice: 50000,
       PageIndex: 4,
-      SortBy: "price_asc",
+      SortOrders: ["price_asc"],
     });
   });
   it("rejects invalid query page and sort inputs", () => {
     expect(
       readFilters(new URLSearchParams("page=-3&area=abc&sort=sql&budget=fake")),
-    ).toMatchObject({ page: 1, area: "", sort: "", budget: "" });
+    ).toMatchObject({ page: 1, area: [], sort: [], budget: "" });
+  });
+  it("keeps sort priority in the URL and replaces a conflicting price order in place", () => {
+    const filters = readFilters(new URLSearchParams("sort=rating&sort=price_asc&sort=price_desc&sort=newest&sort=rating"));
+    expect(filters.sort).toEqual(["rating", "price_asc", "newest"]);
+    expect(updateSortOrders(filters.sort, [...filters.sort, "price_desc"])).toEqual(["rating", "price_desc", "newest"]);
+    expect(new URLSearchParams(query(placeQuery(filters))).getAll("SortOrders")).toEqual(filters.sort);
+  });
+  it("round-trips distinct filter IDs as repeated API parameters", () => {
+    const filters = readFilters(new URLSearchParams("area=2&area=3&area=2&area=0&category=1&category=5&category=no"));
+    const params = new URLSearchParams(query(placeQuery(filters)));
+    expect(params.getAll("AreaIds")).toEqual(["2", "3"]);
+    expect(params.getAll("CategoryIds")).toEqual(["1", "5"]);
   });
   it("supports many result pages and hides pagination for zero or one page", () => {
     expect(pageWindow(500, 1000000)).toEqual([
@@ -298,7 +310,7 @@ describe("Explore integration with test-only API fixtures", () => {
     const card = heading.closest("article");
     if (!card) throw new Error("Demo restaurant card is missing.");
     expect(within(card).queryByText("Quán demo", { exact: true })).toBeNull();
-    expect(within(card).getByText("Chưa có đánh giá")).not.toBeNull();
+    expect(within(card).getByText(/[23] đánh giá · [23] tự động/)).not.toBeNull();
     expect(card.querySelector("img")?.getAttribute("src")).toBe(cover);
     expect(within(card).queryByText("Ảnh minh họa", { exact: true })).toBeNull();
     expect(screen.getByText("Giá minh họa")).not.toBeNull();

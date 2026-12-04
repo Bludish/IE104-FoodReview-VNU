@@ -1,14 +1,18 @@
 import { useRef, useState } from "react";
 import { Icon } from "../../shared/ui/Icon";
+import { Select } from "../../shared/ui/Select";
 import { contactApi } from "./contactApi";
 import { errorMessage } from "../../shared/format";
 import { topics } from "./contactTopics";
+
+const defaultTopic = "suggestion";
 
 export function ContactForm() {
   const sending = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState();
+  const [topic, setTopic] = useState(defaultTopic);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -26,13 +30,14 @@ export function ContactForm() {
     setBusy(true);
     try {
       const result = await contactApi.sendContact({
-        topic: value("topic"),
+        topic,
         name: value("name") || undefined,
         email: value("email") || undefined,
         placeName: value("placeName") || undefined,
         message: value("message"),
       });
       form.reset();
+      setTopic(defaultTopic);
       setReceipt(result.id);
     } catch (err) {
       setError(errorMessage(err));
@@ -47,28 +52,28 @@ export function ContactForm() {
       <h2 id="contact-form-title">Gửi góp ý</h2>
       <form onSubmit={submit} aria-busy={busy}>
         <fieldset disabled={busy}>
-          <label className="field">
-            Chủ đề
-            <select name="topic" defaultValue="suggestion">
+          <div className="field">
+            <span>Chủ đề <span className="contact-required" aria-hidden="true">*</span></span>
+            <Select label="Chủ đề" value={topic} onChange={setTopic} disabled={busy} required inline>
               {Object.entries(topics).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-            </select>
-          </label>
+            </Select>
+          </div>
           <label className="field">
-            Tên quán hoặc địa điểm <small>Không bắt buộc</small>
+            Tên quán hoặc địa điểm
             <input name="placeName" maxLength={200} placeholder="Ví dụ: tên quán hoặc cổng KTX" />
           </label>
           <label className="field">
-            Nội dung
+            <span>Nội dung <span className="contact-required" aria-hidden="true">*</span></span>
             <textarea name="message" rows={5} required minLength={10} maxLength={2000}
               placeholder="Bạn muốn bổ sung hay sửa thông tin nào?" />
           </label>
           <div className="contact-form-fields">
             <label className="field">
-              Tên của bạn <small>Không bắt buộc</small>
+              Tên của bạn
               <input name="name" autoComplete="name" maxLength={100} />
             </label>
             <label className="field">
-              Email phản hồi <small>Không bắt buộc</small>
+              Email phản hồi
               <input name="email" type="email" autoComplete="email" maxLength={254} />
             </label>
           </div>

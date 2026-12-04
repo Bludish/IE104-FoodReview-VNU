@@ -18,7 +18,7 @@ Frontend hiển thị lỗi kết nối cùng nút thử lại khi API chưa s�
 
 ## Phạm vi đã triển khai
 
-- Trang chủ và trang địa điểm: tìm kiếm bằng Enter/nút Tìm, danh mục và khu vực từ API, bộ lọc ngân sách, sắp xếp, phân trang từ server; state nằm trong URL.
+- Trang chủ và trang địa điểm: nút Bộ lọc nằm ở đầu danh sách. Bộ lọc khu vực, danh mục món, tiêu chí quán và mức giá kết hợp với phân trang từ server. Gợi ý món trên trang chủ dùng chung truy vấn từ khóa và ghi vào URL.
 - Chi tiết quán theo slug: dữ liệu thật, menu, khoảng giá, địa chỉ, giờ mở cửa, link chỉ đường từ tọa độ; bản đồ nhúng là tùy chọn và cần Maps Embed API key.
 - Trợ lý ẩm thực ở mọi trang: gửi câu hỏi đến `POST /api/chat`, hiển thị trả lời và các quán được truy xuất, review nổi bật, khoảng giá/điểm/khoảng cách cùng link Google Maps. Chia sẻ vị trí chỉ xảy ra sau khi người dùng bấm nút và chấp thuận quyền trình duyệt.
 - Đăng ký, đăng nhập, hồ sơ, thay avatar, đăng xuất; token chỉ giữ trong bộ nhớ của tab. Tải lại trang cần đăng nhập lại. Không có refresh token hoặc API thu hồi token ở Backend hiện tại.
@@ -33,6 +33,8 @@ Không dùng Three.js/GSAP hoặc thư viện animation. Hook `useTilt` giới h
 
 ## Hợp đồng API
 
+Nhóm Tiêu chí quán lọc kết quả trước khi phân trang. “Có đánh giá cộng đồng” tính cả nội dung tự động có gắn nhãn, vốn có ở mọi hồ sơ quán công khai. Thẻ quán và trang chi tiết hiển thị tổng số bài kèm số bài tự động. “Từ 4 sao” gửi `MinRating` và dùng điểm trung bình từ bài do người dùng đăng đã xuất bản. Hai hướng giá chỉ lấy quán có giá và “Quán mới đăng” lấy quán được thêm vào web trong 30 ngày qua. `SortOrders` sắp thứ tự các kết quả đã đáp ứng tiêu chí.
+
 Mỗi nhóm trong `src/features/` chứa các hàm gọi API và ghi chú JSDoc mô tả dữ liệu trả về. `src/shared/api/http.js` xử lý yêu cầu HTTP, token và lỗi dùng chung. Hãy đối chiếu endpoint với controller thực tế.
 
 | Nhóm | API |
@@ -46,7 +48,7 @@ Mỗi nhóm trong `src/features/` chứa các hàm gọi API và ghi chú JSDoc 
 | Upload | `POST /api/upload?folder=images`, multipart field `file` |
 | Tìm kiếm AI / chatbot | `POST /api/chat`, `GET /api/chat/search`; đồng bộ vector: `POST /api/chat/sync` (Admin) |
 
-Danh sách quán sử dụng `Search`, `AreaId`, `CategoryId`, `MinPrice`, `MaxPrice`, `SortBy`, `PageIndex`, `PageSize`. Review dùng `page`, `pageSize`. Response bọc bởi `success/message/data`; enum được ánh xạ theo số. HTTP client xử lý cả ProblemDetails và lỗi proxy không phải JSON. URL ảnh `/uploads/...` được phân giải theo origin API. `VITE_` là biến công khai trong bundle; không đặt khóa bí mật tại đây.
+Danh sách quán sử dụng `Search`, `AreaIds`, `CategoryIds`, `MinPrice`, `MaxPrice`, `SortOrders`, `PageIndex`, `PageSize`. Các nhóm chọn nhiều truyền tham số lặp, ví dụ `AreaIds=1&AreaIds=2`. Thứ tự `SortOrders` là thứ tự ưu tiên. API vẫn nhận `AreaId`, `CategoryId` và `SortBy` cho client cũ. Review dùng `page`, `pageSize`. Response bọc bởi `success/message/data`; enum được ánh xạ theo số. HTTP client xử lý cả ProblemDetails và lỗi proxy không phải JSON. URL ảnh `/uploads/...` được phân giải theo origin API. `VITE_` là biến công khai trong bundle; không đặt khóa bí mật tại đây.
 
 ### Gemini và Google Maps
 

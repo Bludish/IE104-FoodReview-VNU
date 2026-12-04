@@ -1,6 +1,5 @@
 .featured-reviews {
-  margin-top: 30px;
-  padding-block: 26px 28px;
+  padding-block: 20px 28px;
 }
 .featured-reviews-heading {
   display: flex; justify-content: space-between; align-items: center; gap: 24px;
@@ -48,7 +47,7 @@
   .featured-review-card { padding: 20px; }
 }
 @media (max-width: 600px) {
-  .featured-reviews { padding-block: 28px; margin-top: 24px; }
+  .featured-reviews { padding-block: 14px 28px; }
   .featured-reviews-heading { align-items: start; flex-direction: column; gap: 16px; padding: 20px; }
   .featured-reviews-heading h2 { font-size: 28px; }
 }

@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { placesApi } from "../features/places/placesApi";
 import { useResource } from "../shared/hooks/useResource";
-import { budgets, sortOptions, placeQuery, usePlaceFilters } from "../features/places/usePlaceFilters";
+import { budgets, sortOptions, placeQuery, toggleFilterId, usePlaceFilters } from "../features/places/usePlaceFilters";
 import { Hero } from "../features/places/Hero";
-import { SearchBar } from "../features/places/SearchBar";
 import { FilterPanel } from "../features/places/FilterPanel";
 import { RestaurantCard } from "../features/places/RestaurantCard";
 import { Pagination } from "../shared/ui/Pagination";
@@ -13,7 +12,6 @@ import {
   LoadingCards,
 } from "../shared/ui/States";
 import { Icon } from "../shared/ui/Icon";
-import { Select } from "../shared/ui/Select";
 import { FeaturedReviews } from "../features/reviews/FeaturedReviews";
 
 export function ExplorePage({ mapMode = false }) {
@@ -34,9 +32,8 @@ export function ExplorePage({ mapMode = false }) {
       [key],
     ),
   );
-  const activeCount = [filters.area, filters.category, filters.budget, mapMode ? filters.sort : ""].filter(
-    Boolean,
-  ).length;
+  const activeCount = filters.area.length + filters.category.length
+    + Number(Boolean(filters.budget)) + filters.sort.length;
   useEffect(() => {
     if (places.data && filters.page > Math.max(1, places.data.totalPages))
       update({ page: String(Math.max(1, places.data.totalPages)) }, false);
@@ -56,21 +53,31 @@ export function ExplorePage({ mapMode = false }) {
       .getElementById("places-results")
       ?.scrollIntoView({ block: "start", behavior: "instant" });
   };
-  const areaName = lookup.data?.areas.find(
-    (a) => String(a.id) === filters.area,
-  )?.name;
-  const catName = lookup.data?.categories.find(
-    (c) => String(c.id) === filters.category,
-  )?.name;
+  const selectedChips = [
+    ...filters.area.map((id) => ({
+      key: "area", id,
+      label: lookup.data?.areas.find((area) => String(area.id) === id)?.name ?? `Khu vực ${id}`,
+    })),
+    ...filters.category.map((id) => ({
+      key: "category", id,
+      label: lookup.data?.categories.find((category) => String(category.id) === id)?.name ?? `Danh mục ${id}`,
+    })),
+    ...filters.sort.map((id, index) => ({
+      key: "sort", id, priority: index + 1,
+      label: sortOptions.find((option) => option.value === id)?.label,
+    })),
+    { key: "q", label: filters.search },
+    { key: "budget", label: filters.budget ? budgets.find((budget) => budget.value === filters.budget)?.label : "" },
+  ].filter(({ label }) => label);
   return (
     <>
       {!mapMode ? (
         <Hero />
       ) : (
         <div className="container places-banner">
-          <header className="participation-hero participation-hero-places">
+          <header className="participation-hero participation-hero-dark participation-hero-places">
             <div className="participation-hero-copy">
-              <h1>Khám phá <span className="places-title-accent">địa điểm</span></h1>
+              <h1>Địa điểm</h1>
               <p>Tìm quán quanh KTX Khu A, Khu B và các trường trong Làng Đại học.</p>
             </div>
             <figure className="participation-hero-image">
@@ -81,103 +88,47 @@ export function ExplorePage({ mapMode = false }) {
           </header>
         </div>
       )}
-      <div
-        className={`container search-section ${mapMode ? "search-on-page" : ""}`}
-      >
-        <SearchBar
-          value={filters.search}
-          onSearch={search}
-          onFilter={() => setFilterOpen(true)}
-          activeCount={activeCount}
-        />
-        <div className="quick-search">
-          <span>Thèm gì hôm nay?</span>
-          {["Cơm tấm", "Trà sữa", "Bún bò", "Ăn vặt"].map((word) => (
-            <button key={word} onClick={() => search(word)}>
-              {word}
-              <span aria-hidden="true">↗</span>
-            </button>
-          ))}
-        </div>
-      </div>
       {!mapMode && <FeaturedReviews />}
-      <section className="container results-section" id="places-results">
-        {!mapMode && <div className="section-heading places-heading">
+      <section className={`container results-section ${mapMode ? "location-results" : ""}`} id="places-results" aria-labelledby="places-results-title">
+        <div className="section-heading places-heading">
           <div>
-            <span className="eyebrow">Một vòng Làng Đại học</span>
-            <h2>
-              {filters.search || activeCount
-                ? "Quán hợp gu của bạn"
-                : "Ghé quán nào hôm nay?"}
+            {!mapMode && <span className="eyebrow">Một vòng Làng Đại học</span>}
+            <h2 id="places-results-title">
+              {mapMode ? "Danh sách quán" : filters.search || activeCount
+                ? "Quán hợp gu của bạn" : "Ghé quán nào hôm nay?"}
             </h2>
-            <p>
-              {places.data
-                ? `${places.data.totalCount} quán phù hợp · Giá hiển thị là giá tham khảo`
-                : "Chọn món ngon, tìm quán gần, xem đánh giá thật."}
-            </p>
+            {places.data && <p>{places.data.totalCount} quán phù hợp · Giá hiển thị là giá tham khảo</p>}
           </div>
-          <div className="sort-select">
-            <span>Sắp xếp</span>
-            <Select label="Sắp xếp quán"
-              value={filters.sort}
-              onChange={(value) => update({ sort: value })}
-            >
-              {sortOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-            </Select>
-          </div>
-        </div>}
-        {mapMode && lookup.data && (
-          <div className="area-tabs" aria-label="Lọc theo khu vực">
-            <button
-              className={!filters.area ? "selected" : ""}
-              aria-pressed={!filters.area}
-              onClick={() => update({ area: "" })}
-            >
-              Toàn khu vực
-            </button>
-            {lookup.data.areas.map((area) => (
-              <button
-                key={area.id}
-                className={filters.area === String(area.id) ? "selected" : ""}
-                aria-pressed={filters.area === String(area.id)}
-                onClick={() => update({ area: String(area.id) })}
-              >
-                {area.name}
+          <button type="button" className="filter-trigger" onClick={() => setFilterOpen(true)} aria-haspopup="dialog"
+            aria-description={activeCount > 0 ? `${activeCount} lựa chọn đang áp dụng` : undefined}>
+            <Icon name="filter" size={18} />
+            Bộ lọc
+            {activeCount > 0 && <span className="filter-count" aria-hidden="true">{activeCount}</span>}
+          </button>
+        </div>
+        {!mapMode && (
+          <div className="quick-search">
+            <span>Thèm gì hôm nay?</span>
+            {["Cơm tấm", "Trà sữa", "Bún bò", "Ăn vặt"].map((word) => (
+              <button key={word} type="button" onClick={() => search(word)} aria-pressed={filters.search === word}>
+                {word}
+                <span aria-hidden="true">↗</span>
               </button>
             ))}
           </div>
         )}
-        {(filters.search || activeCount > 0) && (
+        {selectedChips.length > 0 && (
           <div className="filter-chips" aria-label="Bộ lọc đang áp dụng">
-            {[
-              { key: "q", label: filters.search },
-              { key: "sort", label: mapMode && filters.sort ? sortOptions.find(option => option.value === filters.sort)?.label : "" },
-              {
-                key: "area",
-                label: filters.area ? areaName || "Khu vực đã chọn" : "",
-              },
-              {
-                key: "category",
-                label: filters.category ? catName || "Danh mục đã chọn" : "",
-              },
-              {
-                key: "budget",
-                label: filters.budget
-                  ? budgets.find((b) => b.value === filters.budget)?.label
-                  : "",
-              },
-            ]
-              .filter((tag) => tag.label)
-              .map((tag) => (
-                <button
-                  key={tag.key}
-                  onClick={() => update({ [tag.key]: "" })}
-                  aria-label={`Bỏ bộ lọc ${tag.label}`}
-                >
-                  {tag.label}
-                  <Icon name="close" size={13} />
-                </button>
-              ))}
+            {selectedChips.map(({ key, id, label, priority }) => (
+              <button
+                key={id ? `${key}-${id}` : key}
+                onClick={() => update({ [key]: id ? toggleFilterId(filters[key], id) : "" })}
+                aria-label={`Bỏ bộ lọc ${label}`}
+              >
+                {priority ? `${priority}. ${label}` : label}
+                <Icon name="close" size={13} />
+              </button>
+            ))}
             <button className="clear-filters" onClick={clear}>
               Xóa tất cả
             </button>
@@ -256,7 +207,6 @@ export function ExplorePage({ mapMode = false }) {
       {filterOpen &&
         (lookup.data ? (
           <FilterPanel
-            includeSort={mapMode}
             filters={filters}
             areas={lookup.data.areas}
             categories={lookup.data.categories}

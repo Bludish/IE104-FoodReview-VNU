@@ -69,7 +69,11 @@ export async function request(path, init = {}) {
 export function query(params) {
   const result = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== "") result.set(key, String(value));
+    if (Array.isArray(value)) {
+      value.forEach((item) => result.append(key, String(item)));
+    } else if (value !== undefined && value !== "") {
+      result.set(key, String(value));
+    }
   });
   return result.toString();
 }

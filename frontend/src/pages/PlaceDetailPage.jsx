@@ -104,6 +104,8 @@ export function PlaceDetailPage() {
     place.latitude != null && place.longitude != null
       ? `${place.latitude},${place.longitude}`
       : place.address;
+  const automaticEntries = automaticReviews(place);
+  const userReviewCount = reviews.data?.totalCount ?? place.reviewCount;
   const mapLink = safeExternalUrl(place.googleMapsUrl);
   const sourceUrl = safeExternalUrl(place.sourceUrl);
   const photoSourceUrl = safeExternalUrl(place.photoSourceUrl);
@@ -135,10 +137,10 @@ export function PlaceDetailPage() {
             <strong>
               {place.reviewCount
                 ? place.averageRating.toFixed(1)
-                : "Chưa có điểm"}
+                : "Chưa có điểm từ người dùng"}
             </strong>
             <a href="#reviews">
-              {place.isDemo ? "Xem đánh giá tự động" : `${place.reviewCount} đánh giá từ cộng đồng`}
+              {userReviewCount + automaticEntries.length} đánh giá cộng đồng · {automaticEntries.length} tự động
             </a>
           </div>
           <p>
@@ -222,7 +224,7 @@ export function PlaceDetailPage() {
             <div className="review-list">
               {!place.isDemo && (
                 reviews.loading ? (
-                  <p role="status" className="loading-text">Đang tải đánh giá từ cộng đồng…</p>
+                  <p role="status" className="loading-text">Đang tải đánh giá do người dùng đăng…</p>
                 ) : reviews.error ? (
                   <ErrorState error={reviews.error} onRetry={reviews.retry} />
                 ) : reviews.data?.items.length ? (
@@ -234,10 +236,10 @@ export function PlaceDetailPage() {
                     />
                   ))
                 ) : (
-                  <p className="place-review-note">Quán chưa có đánh giá từ cộng đồng.</p>
+                  <p className="place-review-note">Quán chưa có bài đánh giá do người dùng đăng.</p>
                 )
               )}
-              {(place.isDemo || page === 1) && automaticReviews(place).map((review) => (
+              {(place.isDemo || page === 1) && automaticEntries.map((review) => (
                 <AutomaticReviewCard key={review.id} review={review} place={place} />
               ))}
             </div>

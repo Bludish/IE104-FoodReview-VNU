@@ -1,4 +1,3 @@
-import { useState } from "react";
 import "./FoodStory.css";
 
 const storyMessages = [
@@ -7,10 +6,8 @@ const storyMessages = [
 ];
 
 export function FoodStory() {
-  const [paused, setPaused] = useState(false);
-
   return (
-    <figure className="hero-art food-story" data-paused={paused}>
+    <figure className="hero-art food-story">
       <div className="food-story-plate" aria-hidden="true" />
       <div className="food-story-shadow" aria-hidden="true" />
       <div className="food-story-dish">
@@ -38,15 +35,6 @@ export function FoodStory() {
           </li>
         ))}
       </ul>
-      <button
-        className="food-story-control"
-        type="button"
-        aria-label={paused ? "Tiếp tục hoạt ảnh món ăn" : "Tạm dừng hoạt ảnh món ăn"}
-        onClick={() => setPaused((current) => !current)}
-      >
-        <span aria-hidden="true">{paused ? "▶" : "‖"}</span>
-        {paused ? "Tiếp tục" : "Tạm dừng"}
-      </button>
     </figure>
   );
 }

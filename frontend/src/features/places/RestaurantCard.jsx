@@ -5,6 +5,7 @@ import { Icon } from "../../shared/ui/Icon";
 import { Photo } from "../../shared/ui/Photo";
 import { priceRange } from "../../shared/format";
 import { useTilt } from "../../shared/hooks/useTilt";
+import { automaticReviewCount } from "../reviews/automaticReviews";
 export function SaveButton({
   place,
   label = false,
@@ -52,6 +53,8 @@ export function RestaurantCard({
   const location = useLocation();
   const tilt = useTilt(2);
   const url = `/quan/${encodeURIComponent(place.slug)}`;
+  const automaticCount = automaticReviewCount(place.slug);
+  const reviewCount = place.reviewCount ?? 0;
   return (
     <article
       className={`restaurant-card ${compact ? "compact" : ""}`}
@@ -69,14 +72,16 @@ export function RestaurantCard({
       </Link>
       <div className="card-body">
         <div className="card-rating">
-          <Icon name="star" size={15} />
-          <strong>
-            {place.reviewCount ? place.averageRating.toFixed(1) : "Mới"}
-          </strong>
+          {reviewCount > 0 && (
+            <>
+              <Icon name="star" size={15} />
+              <strong aria-label={`${place.averageRating.toFixed(1)} sao từ người dùng`}>
+                {place.averageRating.toFixed(1)}
+              </strong>
+            </>
+          )}
           <span>
-            {place.reviewCount
-              ? `${place.reviewCount} đánh giá`
-              : "Chưa có đánh giá"}
+            {reviewCount + automaticCount} đánh giá · {automaticCount} tự động
           </span>
         </div>
         <h3>

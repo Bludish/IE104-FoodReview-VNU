@@ -8,7 +8,7 @@ export function ContactPage() {
   const { user } = useAuth();
   return (
     <div className="container page-space">
-      <header className="participation-hero participation-hero-contact">
+      <header className="participation-hero participation-hero-dark">
         <div className="participation-hero-copy">
           <h1>Liên hệ</h1>
           <p>Đề xuất một quán mới, báo thông tin cần cập nhật hoặc gửi góp ý cho FoodReview VNU.</p>

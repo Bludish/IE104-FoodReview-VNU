@@ -37,16 +37,18 @@ public class PlaceService : IPlaceService
             parameters.Add("Search", $"%{filter.Search.Trim()}%");
         }
 
-        if (filter.AreaId.HasValue && filter.AreaId.Value > 0)
+        var areaIds = SelectedIds(filter.AreaIds, filter.AreaId);
+        if (areaIds.Length > 0)
         {
-            whereClauses.Add("(p.AreaId = @AreaId OR a.ParentAreaId = @AreaId)");
-            parameters.Add("AreaId", filter.AreaId.Value);
+            whereClauses.Add("(p.AreaId = ANY(@AreaIds) OR a.ParentAreaId = ANY(@AreaIds))");
+            parameters.Add("AreaIds", areaIds);
         }
 
-        if (filter.CategoryId.HasValue && filter.CategoryId.Value > 0)
+        var categoryIds = SelectedIds(filter.CategoryIds, filter.CategoryId);
+        if (categoryIds.Length > 0)
         {
-            whereClauses.Add("p.CategoryId = @CategoryId");
-            parameters.Add("CategoryId", filter.CategoryId.Value);
+            whereClauses.Add("p.CategoryId = ANY(@CategoryIds)");
+            parameters.Add("CategoryIds", categoryIds);
         }
 
         if (filter.MinPrice.HasValue)
@@ -57,8 +59,28 @@ public class PlaceService : IPlaceService
 
         if (filter.MaxPrice.HasValue)
         {
-            whereClauses.Add("p.PriceMin <= @MaxPrice AND (p.SourceUrl IS NULL OR p.PriceMax > 0)");
+            whereClauses.Add("p.PriceMin <= @MaxPrice");
             parameters.Add("MaxPrice", filter.MaxPrice.Value);
+        }
+
+        if (filter.HasKnownPrice || filter.MinPrice.HasValue || filter.MaxPrice.HasValue)
+            whereClauses.Add("p.PriceMax > 0");
+
+        if (filter.MinRating.HasValue)
+        {
+            whereClauses.Add(@"COALESCE((SELECT AVG(ratingReview.Rating) FROM Reviews ratingReview
+                                         WHERE ratingReview.PlaceId = p.Id AND ratingReview.Status = 1), 0.0) >= @MinRating");
+            parameters.Add("MinRating", filter.MinRating.Value);
+        }
+        if (filter.HasReviews && filter.MinRating is not > 0)
+        {
+            whereClauses.Add("EXISTS (SELECT 1 FROM Reviews review WHERE review.PlaceId = p.Id AND review.Status = 1)");
+        }
+
+        if (filter.AddedWithinDays.HasValue)
+        {
+            whereClauses.Add("p.CreatedAt >= CURRENT_TIMESTAMP - make_interval(days => @AddedWithinDays)");
+            parameters.Add("AddedWithinDays", filter.AddedWithinDays.Value);
         }
 
         bool hasUserGeo = filter.UserLat.HasValue && filter.UserLng.HasValue;
@@ -84,19 +106,8 @@ public class PlaceService : IPlaceService
 
         var totalCount = await conn.ExecuteScalarAsync<int>(countSql, parameters);
 
-        var orderBySql = filter.SortBy switch
-        {
-            "distance" when hasUserGeo => "DistanceKm ASC NULLS LAST, AverageRating DESC",
-            "rating" => "AverageRating DESC, ReviewCount DESC",
-            "price_asc" => "p.PriceMin ASC",
-            "price_desc" => "p.PriceMax DESC",
-            "newest" => "p.CreatedAt DESC",
-            _ => "ReviewCount DESC, AverageRating DESC"
-        };
-
-        var havingSql = filter.MinRating.HasValue
-            ? "HAVING COALESCE(AVG(CASE WHEN r.Status = 1 THEN r.Rating END), 0.0) >= @MinRating"
-            : string.Empty;
+        var sortOrders = filter.SortOrders is { Length: > 0 } ? filter.SortOrders : [filter.SortBy ?? ""];
+        var orderBySql = BuildPlaceOrder(sortOrders, hasUserGeo);
 
         var distanceSelectSql = hasUserGeo
             ? $"({GeoHelper.SqlHaversineDistanceKm}) AS DistanceKm"
@@ -119,14 +130,9 @@ public class PlaceService : IPlaceService
             LEFT JOIN Reviews r ON r.PlaceId = p.Id
             WHERE {whereSql}
             GROUP BY p.Id, a.Name, c.Name
-            {havingSql}
             ORDER BY p.IsDemo ASC, {orderBySql}, p.Id ASC
             LIMIT @PageSize OFFSET @Offset";
 
-        if (filter.MinRating.HasValue)
-        {
-            parameters.Add("MinRating", filter.MinRating.Value);
-        }
         parameters.Add("PageSize", filter.PageSize);
         parameters.Add("Offset", (filter.PageIndex - 1) * filter.PageSize);
 
@@ -140,6 +146,39 @@ public class PlaceService : IPlaceService
         var totalPages = (int)Math.Ceiling(totalCount / (double)filter.PageSize);
 
         return new PagedResult<PlaceSummaryDto>(items, totalCount, filter.PageIndex, filter.PageSize, totalPages);
+    }
+
+    private static int[] SelectedIds(int[]? ids, int? legacyId) =>
+        (ids ?? []).Append(legacyId.GetValueOrDefault()).Where(id => id > 0).Distinct().ToArray();
+
+    private static string BuildPlaceOrder(IEnumerable<string> sortOrders, bool hasUserGeo)
+    {
+        var columns = new List<string>();
+        var priceSelected = false;
+        foreach (var order in sortOrders.Distinct())
+        {
+            var column = order switch
+            {
+                "popular" => "ReviewCount DESC",
+                "rating" => "AverageRating DESC",
+                "price_asc" when !priceSelected => "p.PriceMin ASC",
+                "price_desc" when !priceSelected => "p.PriceMax DESC",
+                "newest" => "p.CreatedAt DESC",
+                "distance" when hasUserGeo => "DistanceKm ASC NULLS LAST",
+                _ => null
+            };
+            if (column is null) continue;
+            columns.Add(column);
+            if (order is "price_asc" or "price_desc") priceSelected = true;
+        }
+
+        return columns switch
+        {
+            [] or ["ReviewCount DESC"] => "ReviewCount DESC, AverageRating DESC",
+            ["AverageRating DESC"] => "AverageRating DESC, ReviewCount DESC",
+            ["DistanceKm ASC NULLS LAST"] => "DistanceKm ASC NULLS LAST, AverageRating DESC",
+            _ => string.Join(", ", columns)
+        };
     }
 
     public async Task<PlaceDetailDto?> GetPlaceDetailAsync(int id, int? currentUserId = null, double? userLat = null, double? userLng = null)

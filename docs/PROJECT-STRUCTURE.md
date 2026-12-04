@@ -194,7 +194,6 @@ IE104-FoodReview-VNU/
 │   │   │   │   ├── placesApi.js  # Hàm gọi REST API của nhóm
 │   │   │   │   ├── placeTypes.js  # Hợp đồng dữ liệu ghi bằng JSDoc
 │   │   │   │   ├── RestaurantCard.jsx  # Thẻ quán và nút lưu
-│   │   │   │   ├── SearchBar.jsx  # Ô tìm kiếm quán
 │   │   │   │   └── usePlaceFilters.js  # Đồng bộ bộ lọc với URL
 │   │   │   ├── reports/  # API, kiểu dữ liệu và nhãn dùng chung cho báo cáo
 │   │   │   │   ├── reportLabels.js  # Tên lý do và trạng thái báo cáo
@@ -220,7 +219,7 @@ IE104-FoodReview-VNU/
 │   │   │   ├── AuthPage.jsx  # Màn hình đăng nhập và đăng ký
 │   │   │   ├── CommunityPage.jsx  # Bảng tin và bộ lọc đánh giá
 │   │   │   ├── ContactPage.jsx  # Ghép form, phần hướng dẫn và hộp thư góp ý
-│   │   │   ├── ExplorePage.jsx  # Ghép tìm kiếm, bộ lọc và danh sách quán
+│   │   │   ├── ExplorePage.jsx  # Gợi ý món, bộ lọc và danh sách quán
 │   │   │   ├── InfoPage.jsx  # Thông tin website
 │   │   │   └── PlaceDetailPage.jsx  # Ghép thông tin quán, menu, bản đồ và đánh giá
 │   │   ├── shared/  # Thành phần và tiện ích dùng ở nhiều tính năng

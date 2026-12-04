@@ -113,7 +113,13 @@ public record PlaceFilterParams(
     int PageSize = 10,
     double? UserLat = null,
     double? UserLng = null,
-    double? RadiusKm = null
+    double? RadiusKm = null,
+    int[]? AreaIds = null,
+    int[]? CategoryIds = null,
+    string[]? SortOrders = null,
+    bool HasReviews = false,
+    bool HasKnownPrice = false,
+    [Range(1, 365)] int? AddedWithinDays = null
 );
 
 public record CreatePlaceRequest(

@@ -1,98 +1,71 @@
 import { useState } from "react";
-import { budgets, sortOptions } from "./usePlaceFilters";
+import { budgets, sortOptions, updateSortOrders } from "./usePlaceFilters";
 import { Modal } from "../../shared/ui/Modal";
 import { Select } from "../../shared/ui/Select";
-export function FilterPanel({
-  filters,
-  areas,
-  categories,
-  onApply,
-  onClose,
-  includeSort = false,
-}) {
+
+const emptySelection = { area: [], category: [], budget: "", sort: [] };
+
+export function FilterPanel({ filters, areas, categories, onApply, onClose }) {
   const [draft, setDraft] = useState({
     area: filters.area,
     category: filters.category,
     budget: filters.budget,
     sort: filters.sort,
   });
+  const fields = [
+    {
+      key: "area",
+      label: "Khu vực",
+      options: areas.map(({ id, name }) => ({ value: id, label: name })),
+      multiple: true,
+      placeholder: "Toàn Làng Đại học",
+    },
+    {
+      key: "category",
+      label: "Danh mục món",
+      options: categories.map(({ id, name }) => ({ value: id, label: name })),
+      multiple: true,
+      placeholder: "Tất cả món ăn",
+    },
+    {
+      key: "sort", label: "Tiêu chí quán", options: sortOptions,
+      multiple: true, ordered: true, placeholder: "Tất cả quán",
+    },
+    { key: "budget", label: "Mức giá", options: budgets },
+  ];
+
   return (
     <Modal title="Tìm đúng quán bạn thích" onClose={onClose}>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const { sort, ...selection } = draft;
-          onApply(includeSort ? draft : selection);
-          onClose();
-        }}
-      >
-        <p className="form-description">
-          Chọn khu vực, món ăn và khoảng chi tiêu. Giá tham khảo theo khoảng giá
-          của quán.
-        </p>
-        <div className="field">
-          Khu vực
-          <Select label="Khu vực"
-            value={draft.area}
-            onChange={(value) => setDraft({ ...draft, area: value })}
-          >
-            <option value="">Toàn Làng Đại học</option>
-            {areas.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div className="field">
-          Danh mục món
-          <Select label="Danh mục món"
-            value={draft.category}
-            onChange={(value) => setDraft({ ...draft, category: value })}
-          >
-            <option value="">Tất cả món ăn</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </Select>
-        </div>
-        {includeSort && (
-          <div className="field">
-            Sắp xếp quán
-            <Select label="Sắp xếp quán" value={draft.sort}
-              onChange={(value) => setDraft({ ...draft, sort: value })}>
-              {sortOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+      <form onSubmit={(event) => {
+        event.preventDefault();
+        onApply(draft);
+        onClose();
+      }}>
+        {fields.map(({ key, label, options, multiple, ordered, placeholder }) => (
+          <div className="field" key={key}>
+            <span>{label}{multiple && <small className="filter-field-hint">{ordered ? "Đáp ứng tất cả mục đã chọn" : "Chọn nhiều"}</small>}</span>
+            <Select
+              label={label}
+              value={draft[key]}
+              onChange={(value) => setDraft((current) => ({
+                ...current, [key]: ordered ? updateSortOrders(current.sort, value) : value,
+              }))}
+              inline
+              multiple={multiple}
+              ordered={ordered}
+              placeholder={placeholder}
+            >
+              {options.map(({ value, label: optionLabel }) => (
+                <option key={value} value={value}>{optionLabel}</option>
+              ))}
             </Select>
+            {ordered && draft.sort.includes("rating") && (
+              <small className="filter-field-hint">Điểm trung bình từ bài do người dùng đăng.</small>
+            )}
           </div>
-        )}
-        <fieldset className="budget-field">
-          <legend>Vừa túi tiền của bạn</legend>
-          <div className="option-grid">
-            {budgets.map((b) => (
-              <label
-                className={`radio-option ${draft.budget === b.value ? "selected" : ""}`}
-                key={b.value}
-              >
-                <input
-                  name="budget"
-                  type="radio"
-                  value={b.value}
-                  checked={draft.budget === b.value}
-                  onChange={() => setDraft({ ...draft, budget: b.value })}
-                />
-                {b.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        ))}
         <div className="form-actions">
-          <button
-            type="button"
-            className="button secondary"
-            onClick={() => setDraft({ area: "", category: "", budget: "", sort: "" })}
-          >
+          <button type="button" className="button secondary" onClick={() => setDraft(emptySelection)}>
             Đặt lại
           </button>
           <button type="submit" className="button primary">

@@ -2,7 +2,10 @@ import { Children, isValidElement, useEffect, useId, useRef, useState } from "re
 import "./Select.css";
 import { Icon } from "./Icon";
 
-export function Select({ value, onChange, children, disabled = false, label }) {
+export function Select({
+  value, onChange, children, disabled = false, label,
+  multiple = false, placeholder, inline = false, ordered = false, required = false,
+}) {
   const options = Children.toArray(children).flatMap(child =>
     isValidElement(child)
       ? [{ value: String(child.props.value), label: child.props.children }] : [],
@@ -12,7 +15,17 @@ export function Select({ value, onChange, children, disabled = false, label }) {
   const root = useRef(null);
   const trigger = useRef(null);
   const id = useId();
-  const selected = options.findIndex(option => option.value === value);
+  const isSelected = (option) => multiple ? value.includes(option.value) : option.value === value;
+  const selected = options.findIndex(isSelected);
+  const firstChoice = ordered && options.find((option) => option.value === value[0]);
+  let summary = options[selected]?.label ?? options[0]?.label;
+  if (multiple) {
+    summary = value.length ? `Đã chọn ${value.length} mục` : placeholder;
+    if (firstChoice) {
+      summary = value.length === 1 ? firstChoice.label : `${firstChoice.label} · +${value.length - 1}`;
+    }
+  }
+  const expanded = open && !disabled && options.length > 0;
   const search = useRef({ text: "", time: 0 });
 
   useEffect(() => {
@@ -20,24 +33,35 @@ export function Select({ value, onChange, children, disabled = false, label }) {
     const close = (event) => {
       if (!root.current?.contains(event.target)) setOpen(false);
     };
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
-  }, [open]);
+    // Closing an inline list on pointerdown would move the next control before its click lands.
+    const eventType = inline ? "click" : "pointerdown";
+    document.addEventListener(eventType, close);
+    return () => document.removeEventListener(eventType, close);
+  }, [inline, open]);
   useEffect(() => {
     if (open) root.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active, open]);
 
   const choose = (index) => {
-    if (!options[index]) return;
-    onChange(options[index].value);
-    setOpen(false);
+    const option = options[index];
+    if (!option) return;
+    if (multiple) {
+      onChange(isSelected(option)
+        ? value.filter(item => item !== option.value)
+        : [...value, option.value]);
+    } else {
+      onChange(option.value);
+      setOpen(false);
+    }
     trigger.current?.focus();
   };
   const onKeyDown = (event) => {
+    if (event.key === "Tab") setOpen(false);
     if (event.key === "Escape" && open) {
       event.preventDefault(); event.stopPropagation(); setOpen(false); return;
     }
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+      if (!options.length) return;
       event.preventDefault();
       setOpen(true);
       setActive(event.key === "Home" ? 0 : event.key === "End" ? options.length - 1
@@ -55,24 +79,31 @@ export function Select({ value, onChange, children, disabled = false, label }) {
   };
 
   return (
-    <div ref={root} className="select-control" data-open={open && !disabled}
-      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
+    <div ref={root} className="select-control" data-open={expanded} data-inline={inline}
+      onBlur={event => { if (!inline && !event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
       <button ref={trigger} type="button" className="select-trigger" role="combobox"
-        aria-label={label} aria-haspopup="listbox" aria-expanded={open && !disabled}
-        aria-controls={`${id}-list`} aria-activedescendant={open ? `${id}-${active}` : undefined}
-        disabled={disabled} onKeyDown={onKeyDown}
+        aria-label={label} aria-describedby={`${id}-value`}
+        aria-required={required || undefined} aria-haspopup="listbox" aria-expanded={expanded}
+        aria-controls={expanded ? `${id}-list` : undefined}
+        aria-activedescendant={expanded && options[active] ? `${id}-${active}` : undefined}
+        disabled={disabled || options.length === 0} onKeyDown={onKeyDown}
         onClick={() => { setActive(Math.max(0, selected)); setOpen(!open); }}>
-        <span className="select-value">{options[selected]?.label ?? options[0]?.label}</span>
+        <span id={`${id}-value`} className="select-value">{summary}</span>
         <span className="dropdown-arrow" aria-hidden="true"><Icon name="chevron" size={16} className="dropdown-chevron" /></span>
       </button>
-      {open && !disabled && (
-        <div id={`${id}-list`} className="select-options" role="listbox" aria-label={label}>
+      {expanded && (
+        <div id={`${id}-list`} className="select-options" role="listbox" aria-label={label}
+          aria-multiselectable={multiple || undefined}>
           {options.map((option, index) => (
             <div key={option.value} id={`${id}-${index}`} role="option"
-              aria-selected={option.value === value} data-index={index} data-active={index === active}
+              aria-selected={isSelected(option)} data-index={index} data-active={index === active}
+              aria-describedby={ordered && isSelected(option) ? `${id}-priority-${index}` : undefined}
               className="select-option" onPointerMove={() => setActive(index)}
               onMouseDown={event => event.preventDefault()} onClick={() => choose(index)}>
-              <span className="select-check" aria-hidden="true">{option.value === value ? "✓" : ""}</span>
+              <span className="select-check" aria-hidden="true">
+                {isSelected(option) ? (ordered ? value.indexOf(option.value) + 1 : "✓") : ""}
+              </span>
+              {ordered && isSelected(option) && <span hidden id={`${id}-priority-${index}`}>Ưu tiên {value.indexOf(option.value) + 1}</span>}
               <span>{option.label}</span>
             </div>
           ))}

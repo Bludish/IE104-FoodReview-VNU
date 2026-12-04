@@ -42,23 +42,34 @@ function takeRandom(pool, random) {
   return pool.splice(random() % pool.length, 1)[0];
 }
 
-export function automaticReviews(place) {
-  // Keep each place's selection stable across navigation and refresh.
+function reviewRandom(slug) {
   let seed = 2166136261;
-  for (const char of place.slug) {
+  for (const char of slug) {
     seed = Math.imul(seed ^ char.charCodeAt(0), 16777619);
   }
-  function random() {
+  return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed >>> 8;
-  }
+  };
+}
 
+function drawReviewCount(random) {
+  return 2 + random() % 2;
+}
+
+export function automaticReviewCount(slug) {
+  return drawReviewCount(reviewRandom(slug));
+}
+
+export function automaticReviews(place) {
+  // Keep each place's selection stable across navigation and refresh.
+  const random = reviewRandom(place.slug);
+  const count = drawReviewCount(random);
   const categoryExamples = /trà sữa|cà phê/i.test(place.categoryName)
     ? drinkExamples
     : mealExamples;
   const phrases = [...sharedExamples, ...categoryExamples];
   const names = [...nicknames];
-  const count = 2 + random() % 2;
   const dish = place.menuItems[0]?.name;
   if (dish) {
     phrases.push({

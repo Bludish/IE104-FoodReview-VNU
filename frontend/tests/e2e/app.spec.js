@@ -147,7 +147,7 @@ test("featured report submits real payload and keeps errors visible", async ({ p
   expect(state.writes.some(write => write.path === "/api/reviews/9/report" && (write.body).reason === 2)).toBe(true);
 });
 
-test("clickable controls use pointer and search focus highlights the whole bar", async ({ page }) => {
+test("clickable controls use pointer and the filter is beside the results heading", async ({ page }) => {
   test.setTimeout(60000);
   await fixtures(page);
   for (const path of ["/", "/dia-diem", "/cong-dong", "/lien-he", "/dang-nhap", "/dang-ky", "/quan/quan-1", "/thong-tin"]) {
@@ -159,14 +159,8 @@ test("clickable controls use pointer and search focus highlights the whole bar",
     }).map(el => ({ tag: el.tagName, text: el.textContent?.slice(0, 70), cursor: getComputedStyle(el).cursor })));
     expect(violations, path).toEqual([]);
     if (path === "/" || path === "/dia-diem") {
-      const input = page.getByRole("searchbox");
-      await input.click();
-      await expect(page.locator(".search-bar")).toHaveCSS("border-top-color", "rgb(114, 156, 97)");
-      await expect(input).toHaveCSS("cursor", "text");
-      await expect(input).toHaveCSS("outline-style", "none");
-      await page.locator(".search-bar").screenshot({ path: `test-results/search-focused-${path === "/" ? "home" : "places"}.png` });
-      await page.locator("h1").click();
-      await expect(page.locator(".search-bar")).toHaveCSS("border-top-color", "rgb(215, 221, 204)");
+      await expect(page.getByRole("searchbox")).toHaveCount(0);
+      await expect(page.locator(".places-heading").getByRole("button", { name: "Bộ lọc" })).toBeVisible();
     }
   }
   await page.goto("/dia-diem");
@@ -212,30 +206,65 @@ test("featured review opens full text, browses photos and restores keyboard focu
   await expect(dialog).toHaveCount(0);
 });
 
-test("places sorting lives in filters and applies only on submit", async ({ page }) => {
-  await fixtures(page);
+test("place criteria exclude non-matching restaurants and apply only on submit", async ({ page }) => {
+  const { places } = await fixtures(page);
+  places[0].averageRating = 3;
+  places[1].priceMax = 0;
   await page.goto("/dia-diem?page=2");
-  await expect(page.locator(".places-heading")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Danh sách quán", exact: true })).toBeVisible();
   await expect(page.getByRole("combobox")).toHaveCount(0);
   await page.getByRole("button", { name: "Bộ lọc", exact: true }).click();
   const dialog = page.getByRole("dialog");
-  const sort = dialog.getByRole("combobox", { name: "Sắp xếp quán", exact: true });
+  const sort = dialog.getByRole("combobox", { name: "Tiêu chí quán", exact: true });
   await sort.click();
-  await dialog.getByRole("option", { name: "Điểm đánh giá cao", exact: true }).click();
+  await dialog.getByRole("option", { name: "Từ 4 sao", exact: true }).click();
+  await dialog.getByRole("option", { name: "Giá thấp đến cao", exact: true }).click();
+  await dialog.getByRole("option", { name: "Giá cao đến thấp", exact: true }).click();
+  await expect(dialog.getByRole("option", { name: "Giá thấp đến cao" })).toHaveAttribute("aria-selected", "false");
+  await expect(dialog.getByRole("option", { name: "Giá cao đến thấp" })).toHaveAccessibleDescription("Ưu tiên 2");
   await expect(page).not.toHaveURL(/sort=/);
   await dialog.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
-  await expect(page).toHaveURL(/sort=rating/);
+  await expect(page).toHaveURL(/sort=rating&sort=price_desc/);
   await expect(page).not.toHaveURL(/page=2/);
-  await expect(page.locator(".filter-chips")).toContainText("Điểm đánh giá cao");
+  await expect(page.locator(".filter-chips")).toContainText("Từ 4 sao");
+  await expect(page.locator(".pagination-summary")).toContainText("12 quán");
+  await expect(page.locator(".restaurant-card")).toHaveCount(6);
+  await expect(page.locator(".restaurant-card").filter({ hasText: "Cơm Tấm Cây Bàng" })).toHaveCount(0);
+  await expect(page.locator(".restaurant-card").filter({ hasText: "Góc ngon kiểm thử 2" })).toHaveCount(0);
   await page.locator(".filter-trigger").click();
-  await expect(sort).toContainText("Điểm đánh giá cao");
+  await expect(sort).toContainText("Từ 4 sao");
   await dialog.getByRole("button", { name: "Đặt lại", exact: true }).click();
-  await expect(sort).toContainText("Được đánh giá nhiều");
+  await expect(sort).toContainText("Tất cả quán");
   await expect(page).toHaveURL(/sort=rating/);
   await dialog.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
   await expect(page).not.toHaveURL(/sort=/);
   await page.goto("/");
-  await expect(page.locator(".places-heading [role=combobox]")).toBeVisible();
+  await expect(page.locator(".places-heading").getByRole("button", { name: "Bộ lọc" })).toBeVisible();
+});
+
+test("community criterion includes disclosed automatic examples and accepts legacy links", async ({ page }) => {
+  const { places } = await fixtures(page);
+  places.slice(1).forEach((place) => { place.reviewCount = 0; place.averageRating = 0; });
+
+  await page.goto("/?sort=community_reviews");
+  const result = page.locator("#places-results");
+  const exampleOnly = result.locator(".restaurant-card").filter({
+    has: page.getByRole("heading", { name: "Góc ngon kiểm thử 2", exact: true }),
+  });
+  await expect(exampleOnly.locator(".card-rating")).toHaveText(/[23] đánh giá · [23] tự động/);
+  await result.getByRole("button", { name: "Trang 2", exact: true }).click();
+  await expect(result.getByRole("heading", { name: "Góc ngon kiểm thử 7", exact: true })).toBeVisible();
+
+  await page.locator(".filter-trigger").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("combobox", { name: "Tiêu chí quán", exact: true }).click();
+  await expect(dialog.getByRole("option", { name: "Có đánh giá cộng đồng", exact: true, selected: true })).toBeVisible();
+  await expect(dialog.getByRole("option")).toHaveCount(5);
+  await dialog.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
+  await expect(page).toHaveURL(/sort=popular$/);
+  await expect(result.locator(".restaurant-card")).toHaveCount(6);
+  await expect(result.getByRole("heading", { name: "Cơm Tấm Cây Bàng" })).toBeVisible();
+  await expect(result.getByRole("navigation", { name: "Phân trang" })).toBeVisible();
 });
 
 test("featured reviews show published high ratings and labeled automatic reviews", async ({ page }) => {
@@ -269,7 +298,9 @@ test("featured reviews show published high ratings and labeled automatic reviews
   await expect(automatic.first().locator(".featured-review-rating")).toHaveText(/[45]\/5/);
   await expect(featured.getByText("Pending review must stay hidden")).toHaveCount(0);
   await expect(featured.getByText("Low rating must stay hidden")).toHaveCount(0);
-  expect(await featured.evaluate(el => el.previousElementSibling?.classList.contains("search-section") && el.nextElementSibling?.id === "places-results")).toBe(true);
+  expect(await featured.evaluate(el =>
+    el.previousElementSibling?.classList.contains("hero") && el.nextElementSibling?.id === "places-results",
+  )).toBe(true);
   await expect(page.locator(".community-preview")).toHaveCount(0);
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
@@ -310,23 +341,26 @@ test("featured reviews retain automatic entries when community reviews fail or a
 test("shared dropdown supports keyboard, selected rows and dismissal", async ({ page }) => {
   await fixtures(page);
   await page.goto("/");
-  const select = page.locator(".sort-select [role=combobox]");
+  await page.getByRole("button", { name: "Bộ lọc", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const select = dialog.getByRole("combobox", { name: "Tiêu chí quán", exact: true });
   await select.focus();
   await select.press("ArrowDown");
   await expect(select).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator(".select-option[aria-selected=true]")).toHaveCount(1);
+  await expect(page.locator(".select-option[aria-selected=true]")).toHaveCount(0);
   await expect(select.locator(".dropdown-arrow")).toHaveCSS("border-radius", "50%");
   await expect(page.getByRole("option").first()).toHaveCSS("cursor", "pointer");
   await select.press("End");
   await select.press("Enter");
-  await expect(page).toHaveURL(/sort=newest/);
-  await expect(select).toHaveAttribute("aria-expanded", "false");
-  await select.click();
+  await expect(page).not.toHaveURL(/sort=newest/);
+  await expect(dialog.getByRole("option", { name: "Quán mới đăng", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(select).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".select-option[aria-selected=true]")).toHaveCount(1);
   await select.press("Escape");
   await expect(select).toHaveAttribute("aria-expanded", "false");
   await expect(select).toBeFocused();
   await select.click();
-  await page.locator(".places-heading h2").click();
+  await dialog.getByRole("heading").click();
   await expect(select).toHaveAttribute("aria-expanded", "false");
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
@@ -336,9 +370,11 @@ test("shared dropdown supports keyboard, selected rows and dismissal", async ({ 
       return box.left >= 0 && box.right <= innerWidth;
     });
     expect(fits).toBe(true);
-    await page.locator(".places-heading").screenshot({ path: `test-results/dropdown-${width}.png` });
+    await dialog.screenshot({ path: `test-results/dropdown-${width}.png` });
     await select.press("Escape");
   }
+  await dialog.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
+  await expect(page).toHaveURL(/sort=newest/);
   await expect(page.locator(".site-footer")).toHaveCSS("border-top-width", "1px");
 });
 
@@ -423,7 +459,10 @@ async function fixtures(
         body: "<p>Test failure</p>",
       });
     if (path === "/api/areas")
-      data = [{ id: 2, name: "KTX Khu B", placeCount: places.length }];
+      data = [
+        { id: 2, name: "KTX Khu B", placeCount: places.length },
+        { id: 3, name: "KTX Khu A", placeCount: 1 },
+      ];
     else if (path === "/api/categories")
       data = [
         {
@@ -432,6 +471,7 @@ async function fixtures(
           slug: "com",
           placeCount: places.length,
         },
+        { id: 5, name: "Món chay", slug: "chay", placeCount: 1 },
       ];
     else if (path === "/api/auth/login" || path === "/api/auth/register") {
       const body = req.postDataJSON();
@@ -542,7 +582,18 @@ async function fixtures(
       };
     } else if (path === "/api/places") {
       const search = (url.searchParams.get("Search") || "").toLowerCase();
-      const list = places.filter((p) => p.name.toLowerCase().includes(search));
+      const areaIds = url.searchParams.getAll("AreaIds").map(Number);
+      const categoryIds = url.searchParams.getAll("CategoryIds").map(Number);
+      const minRating = Number(url.searchParams.get("MinRating") || 0);
+      const list = places.filter((p) =>
+        p.name.toLowerCase().includes(search)
+        && (!areaIds.length || areaIds.includes(p.areaId))
+        && (!categoryIds.length || categoryIds.includes(p.categoryId)),
+      ).filter((p) =>
+        p.averageRating >= minRating
+        && (!url.searchParams.has("HasKnownPrice") || p.priceMax > 0)
+        && (!url.searchParams.has("HasReviews") || p.reviewCount > 0),
+      );
       const pageIndex = Number(url.searchParams.get("PageIndex") || 1);
       const pageSize = Number(url.searchParams.get("PageSize") || 6);
       data = {
@@ -661,8 +712,7 @@ test("search, empty results, real pagination, filters and Back preserve URL stat
     .click();
   await page.getByRole("link", { name: "Quay lại danh sách", exact: true }).click();
   await expect(page).toHaveURL(/page=2/);
-  await page.getByRole("searchbox").fill("Cơm");
-  await page.getByRole("button", { name: "Tìm quán", exact: true }).click();
+  await page.getByRole("button", { name: "Cơm tấm", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Cơm Tấm Cây Bàng" }),
   ).toBeVisible();
@@ -670,19 +720,63 @@ test("search, empty results, real pagination, filters and Back preserve URL stat
     page.getByRole("navigation", { name: "Phân trang" }),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "Bộ lọc", exact: true }).click();
-  await page
-    .getByRole("combobox", { name: "Khu vực", exact: true })
-    .click();
-  await page.getByRole("option", { name: "KTX Khu B", exact: true }).click();
-  await page.getByLabel("Đến 30.000đ", { exact: true }).check();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("combobox", { name: "Khu vực", exact: true }).click();
+  await dialog.getByRole("option", { name: "KTX Khu B", exact: true }).click();
+  const price = dialog.getByRole("combobox", { name: "Mức giá", exact: true });
+  await price.click();
+  await dialog.getByRole("option", { name: "Đến 30.000đ", exact: true }).click();
+  await expect(price).toHaveAttribute("aria-expanded", "false");
   await page.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
   await expect(page).toHaveURL(/budget=under30/);
-  await page.getByRole("searchbox").fill("zzzz");
-  await page.getByRole("button", { name: "Tìm quán", exact: true }).click();
+  await page.goto("/?q=zzzz");
   await expect(
     page.getByRole("heading", { name: "Chưa tìm thấy quán hợp ý" }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Trang sau" })).toHaveCount(0);
+});
+test("place filters select multiple groups, survive refresh and remove one choice", async ({ page }) => {
+  const { places } = await fixtures(page);
+  places[1].areaId = 3;
+  places[1].categoryId = 5;
+  places[2].categoryId = 7;
+  await page.goto("/dia-diem?page=2");
+  await page.locator(".filter-trigger").click();
+  const dialog = page.getByRole("dialog");
+  const area = dialog.getByRole("combobox", { name: "Khu vực", exact: true });
+  const category = dialog.getByRole("combobox", { name: "Danh mục món", exact: true });
+  await expect(dialog.getByRole("combobox")).toHaveCount(4);
+  await area.focus();
+  await area.press("ArrowDown");
+  await area.press("Space");
+  await area.press("End");
+  await area.press("Enter");
+  await expect(area).toHaveAttribute("aria-expanded", "true");
+  await expect(dialog.getByRole("listbox", { name: "Khu vực" })).toHaveAttribute("aria-multiselectable", "true");
+  await expect(dialog.getByRole("option", { selected: true })).toHaveCount(2);
+  await category.click();
+  await expect(area).toHaveAttribute("aria-expanded", "false");
+  await dialog.getByRole("option", { name: "Cơm Trưa / Cơm Tấm", exact: true }).click();
+  await dialog.getByRole("option", { name: "Món chay", exact: true }).click();
+  await expect(category).toContainText("Đã chọn 2 mục");
+  await category.press("Escape");
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/page=2/);
+  await dialog.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
+  await expect(page).toHaveURL(/area=2&area=3&category=1&category=5/);
+  await expect(page.getByRole("heading", { name: "Góc ngon kiểm thử 2", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Góc ngon kiểm thử 3", exact: true })).toHaveCount(0);
+  await page.reload();
+  await page.locator(".filter-trigger").click();
+  await expect(area).toContainText("Đã chọn 2 mục");
+  await expect(category).toContainText("Đã chọn 2 mục");
+  await category.click();
+  await dialog.getByRole("option", { name: "Món chay", exact: true }).click();
+  await expect(category).toContainText("Đã chọn 1 mục");
+  await dialog.getByRole("button", { name: "Đóng hộp thoại" }).click();
+  await page.getByRole("button", { name: "Bỏ bộ lọc Món chay" }).click();
+  await expect(page.getByRole("heading", { name: "Góc ngon kiểm thử 2", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Bỏ bộ lọc KTX Khu A" })).toBeVisible();
 });
 test("login errors, favorites, profile, write/edit/delete review and report", async ({
   page,
@@ -854,7 +948,7 @@ test("card hover keeps text flat and reveals text-link decoration only on intera
     .toBe("none");
   expect(await card.getAttribute("data-tilting")).toBeNull();
   await page.goto("/dia-diem");
-  await expect(page.locator(".places-title-accent")).toHaveCSS("color", "rgb(183, 96, 46)");
+  await expect(page.getByRole("heading", { level: 1, name: "Địa điểm", exact: true })).toBeVisible();
   await page.locator(".filter-trigger").click();
   const select = page.getByRole("dialog").getByRole("combobox").first();
   const centers = await select.evaluate(el => {
@@ -864,7 +958,7 @@ test("card hover keeps text flat and reveals text-link decoration only on intera
   });
   expect(centers).toBeLessThan(1);
 });
-test("home illustration stays in place on hover and tap while pause still works", async ({ page, browser }) => {
+test("home illustration stays in place and any animation plays only once", async ({ page, browser }) => {
   await fixtures(page);
   await page.goto("/");
   const story = page.locator(".food-story");
@@ -880,15 +974,8 @@ test("home illustration stays in place on hover and tap while pause still works"
   expect(await inlineOffset(plate)).toBe(0);
   expect(await inlineOffset(bowl)).toBe(0);
   expect(await inlineOffset(chat)).toBe(0);
-  await story.getByRole("button", { name: "Tạm dừng hoạt ảnh món ăn" }).click();
-  await page.mouse.move(box.x + box.width * 0.82, box.y + box.height / 2);
-  await expect.poll(() => inlineOffset(bowl)).toBe(0);
-  await expect(story.locator(".food-story-dish img")).toHaveCSS("animation-play-state", "paused");
-
-  await story.getByRole("button", { name: "Tiếp tục hoạt ảnh món ăn" }).click();
-  await page.mouse.move(box.x + box.width * 0.82, box.y + box.height / 2);
-  await expect(story.locator(".food-story-dish img")).toHaveCSS("animation-play-state", "running");
-  await expect(story).not.toHaveAttribute("data-tilting", "true");
+  await expect(story.getByRole("button")).toHaveCount(0);
+  await expect(story.locator(".food-story-dish img")).toHaveCSS("animation-iteration-count", "1");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => inlineOffset(bowl)).toBe(0);
   await expect(story.locator(".food-story-dish img")).toHaveCSS("animation-name", "none");
@@ -905,6 +992,20 @@ test("home illustration stays in place on hover and tap while pause still works"
   } finally {
     await mobile.close();
   }
+});
+test("quick suggestions stay on home and the Places and Contact banners use the dark theme", async ({ page }) => {
+  await fixtures(page);
+  await page.goto("/");
+  await expect(page.getByText("Thèm gì hôm nay?")).toBeVisible();
+
+  await page.goto("/dia-diem");
+  await expect(page.getByText("Thèm gì hôm nay?")).toHaveCount(0);
+  await expect(page.getByRole("searchbox")).toHaveCount(0);
+  await expect(page.locator(".participation-hero")).toHaveCSS("background-color", "rgb(18, 56, 45)");
+
+  await page.goto("/lien-he");
+  await expect(page.getByRole("heading", { name: "Liên hệ", exact: true })).toBeVisible();
+  await expect(page.locator(".participation-hero")).toHaveCSS("background-color", "rgb(18, 56, 45)");
 });
 test("responsive pages fit 390px, 768px and 1440px and keep mobile navigation usable", async ({
   page,
@@ -996,15 +1097,24 @@ test("hidden places stay hidden and contact confirms only a successful submissio
   ).toHaveCount(0);
   await page.goto("/lien-he");
   expect(state.writes).toHaveLength(0);
-  await page.getByLabel("Chủ đề").selectOption("correction");
+  const topic = page.getByRole("combobox", { name: "Chủ đề", exact: true });
+  await expect(topic).toHaveAttribute("aria-required", "true");
+  await expect(page.locator(".contact-required")).toHaveCount(2);
+  await expect(page.getByText("Không bắt buộc", { exact: true })).toHaveCount(0);
+  await expect(page.locator(".contact-required").first()).toHaveCSS("color", "rgb(174, 43, 32)");
+  await topic.click();
+  await page.getByRole("option", { name: "Báo sai thông tin quán", exact: true }).click();
   const message = "Giờ mở cửa của quán cần cập nhật.";
   await page.getByLabel("Nội dung").fill(message);
+  await expect(page.getByLabel("Nội dung")).toHaveCSS("border-top-color", "rgb(114, 156, 97)");
   await page.route("**/api/contact", route => route.fulfill({ status: 503 }));
   await page.getByRole("button", { name: "Gửi góp ý" }).click();
   await expect(page.getByRole("alert")).toContainText("Máy chủ chưa xử lý");
   await expect(page.getByLabel("Nội dung")).toHaveValue(message);
+  await expect(topic).toContainText("Báo sai thông tin quán");
   await page.unroute("**/api/contact");
   await page.getByRole("button", { name: "Gửi góp ý" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Mã tiếp nhận #42" })).toBeVisible();
+  await expect(topic).toContainText("Đề xuất quán mới");
   expect(state.writes).toEqual([{ path: "/api/contact", method: "POST", body: { topic: "correction", message } }]);
 });

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import { MainLayout } from "./MainLayout";
+import { HomePage } from "../pages/HomePage";
 import { ExplorePage } from "../pages/ExplorePage";
 import { EmptyState } from "../shared/ui/States";
 const Detail = lazy(() =>
@@ -37,7 +38,7 @@ export function App() {
     >
       <Routes>
         <Route element={<MainLayout />}>
-          <Route path="/" element={<ExplorePage key="home" />} />
+          <Route path="/" element={<HomePage />} />
           <Route
             path="/dia-diem"
             element={<ExplorePage key="places" mapMode />}

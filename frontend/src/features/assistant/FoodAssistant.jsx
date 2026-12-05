@@ -51,6 +51,11 @@ export function FoodAssistant() {
   useEffect(() => {
     if (open) list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
   }, [messages, open]);
+  useEffect(() => {
+    const openPanel = () => setOpen(true);
+    window.addEventListener("open-assistant", openPanel);
+    return () => window.removeEventListener("open-assistant", openPanel);
+  }, []);
 
   const send = async (event, preset) => {
     event?.preventDefault();

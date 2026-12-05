@@ -4,9 +4,9 @@
   height: clamp(300px, 39vw, 465px);
   margin: 0;
   overflow: hidden;
-  border: 1px solid #e4d8bc;
+  border: 1px solid #e2d4b4;
   border-radius: clamp(24px, 4vw, 40px);
-  background: radial-gradient(ellipse at 50% 42%, #fff8e8 14%, #f8edd4 62%, #efe2c3);
+  background: radial-gradient(ellipse at 50% 42%, #fff8e8 14%, #f6ebc8 62%, #ede1c0);
 }
 
 .food-story-plate {
@@ -18,14 +18,14 @@
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: #dce7ca;
+  background: #e5ddc7;
   box-shadow: 0 0 0 8px #fff8e873;
 }
 
 .food-story-plate::after {
   position: absolute;
   inset: -13px;
-  border: 1px dashed #798d6a80;
+  border: 1px dashed #94636680;
   border-radius: inherit;
   content: "";
 }
@@ -37,7 +37,7 @@
   width: 62%;
   height: 8%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, #45361855, transparent 68%);
+  background: radial-gradient(ellipse, #41292c55, transparent 68%);
   animation: food-story-shadow 4s ease-in-out;
 }
 
@@ -62,7 +62,7 @@
   transform: translateX(-50%);
   overflow: visible;
   fill: none;
-  stroke: #966245;
+  stroke: #a8763a;
   stroke-width: 4;
   stroke-linecap: round;
 }
@@ -92,11 +92,11 @@
   gap: 8px;
   max-width: 52%;
   padding: 7px 12px 7px 8px;
-  border: 1px solid #e0d5bd;
+  border: 1px solid #dfd1b1;
   border-radius: 14px 14px 14px 4px;
   background: #fffdf4;
-  color: #284c3b;
-  box-shadow: 0 3px 0 #e1d6bf, 0 7px 15px #45361816;
+  color: #5a3038;
+  box-shadow: 0 3px 0 #e0d2b2, 0 7px 15px #41292c16;
   font-size: clamp(0.72rem, 1.2vw, 0.9rem);
   animation: food-story-bubble 4s ease-in-out;
 }
@@ -106,9 +106,9 @@
   right: 4%;
   bottom: 5%;
   border-radius: 14px 14px 4px 14px;
-  border-color: #cfdac2;
-  background: #f7faee;
-  box-shadow: 0 3px 0 #d3ddc8, 0 7px 15px #183b3015;
+  border-color: #ddd0a8;
+  background: #f9f5dc;
+  box-shadow: 0 3px 0 #e0d4ae, 0 7px 15px #472d3015;
   animation-delay: -2.6s;
 }
 
@@ -116,14 +116,14 @@
   width: clamp(29px, 3.8vw, 43px);
   height: auto;
   aspect-ratio: 1;
-  border: 1px solid #294e354d;
+  border: 1px solid #462d304d;
   border-radius: 50%;
 }
 
 .food-story-bubbles strong {
   display: block;
   margin-bottom: 3px;
-  color: #254f38;
+  color: #462c2f;
   font-size: 0.92em;
 }
 

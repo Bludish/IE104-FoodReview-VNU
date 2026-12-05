@@ -15,7 +15,7 @@ function compareCommunityReviews(a, b) {
   return b.rating - a.rating || Date.parse(b.createdAt) - Date.parse(a.createdAt);
 }
 
-async function loadFeaturedReviews(signal) {
+export async function loadFeaturedReviews(signal) {
   const list = await placesApi.places({ SortBy: "rating", PageIndex: 1, PageSize: 12 }, signal);
   const places = list.items.filter((place) => place.status === 1 && !place.isDemo);
   const communityCandidates = places.filter((place) => place.reviewCount > 0).slice(0, 6);
